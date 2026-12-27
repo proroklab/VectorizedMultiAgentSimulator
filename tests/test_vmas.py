@@ -13,6 +13,11 @@ import torch
 import vmas
 from vmas import make_env
 from vmas.examples.use_vmas_env import use_vmas_env
+from vmas.simulator.core import Agent, World
+from vmas.simulator.dynamics.forward import Forward
+from vmas.simulator.dynamics.holonomic import Holonomic
+from vmas.simulator.dynamics.holonomic_with_rot import HolonomicWithRotation
+from vmas.simulator.scenario import BaseScenario
 
 
 def scenario_names():
@@ -74,6 +79,56 @@ def test_multi_discrete_actions(scenario, num_envs=10, n_steps=10):
     )
     for _ in range(n_steps):
         env.step(env.get_random_actions())
+
+
+@pytest.mark.parametrize(
+    "dynamics",
+    [
+        (Forward,),
+        (Holonomic,),
+        (HolonomicWithRotation,),
+        (Forward, Holonomic, HolonomicWithRotation),
+    ],
+    ids=["forward", "holonomic", "rotation", "heterogeneous"],
+)
+@pytest.mark.parametrize("clamp_actions", [False, True])
+def test_continuous_communication_actions(dynamics, clamp_actions):
+    class Scenario(BaseScenario):
+        def make_world(self, batch_dim, device, **kwargs):
+            world = World(batch_dim, device, dim_c=2)
+            for i, dynamics_type in enumerate(dynamics):
+                world.add_agent(
+                    Agent(
+                        name=f"agent_{i}",
+                        silent=False,
+                        collide=False,
+                        dynamics=dynamics_type(),
+                    )
+                )
+            return world
+
+        def reset_world_at(self, env_index=None):
+            pass
+
+        def observation(self, agent):
+            return agent.state.c
+
+        def reward(self, agent):
+            return torch.zeros(self.world.batch_dim, device=self.world.device)
+
+    env = make_env(Scenario(), num_envs=2, device="cpu", clamp_actions=clamp_actions)
+    messages = torch.tensor([[0.25, 0.75], [0.75, 0.25]])
+    actions = [
+        torch.cat(
+            (torch.full((2, agent.action_size), -0.5), messages.roll(i, dims=1)),
+            dim=-1,
+        )
+        for i, agent in enumerate(env.agents)
+    ]
+    env.step(actions)
+    for i, agent in enumerate(env.agents):
+        assert torch.equal(agent.state.c, messages.roll(i, dims=1))
+        assert torch.equal(agent.action.u, torch.full((2, agent.action_size), -0.5))
 
 
 @pytest.mark.parametrize("scenario", scenario_names())

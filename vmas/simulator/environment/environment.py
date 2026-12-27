@@ -647,7 +647,7 @@ class Environment(TorchVectorizedObject):
 
         if self.continuous_actions:
             physical_action = action[:, action_index : action_index + agent.action_size]
-            action_index += self.world.dim_p
+            action_index += agent.action_size
             assert not torch.any(
                 torch.abs(physical_action) > agent.action.u_range_tensor
             ), f"Physical actions of agent {agent.name} are out of its range {agent.u_range}"
