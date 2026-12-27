@@ -408,7 +408,8 @@ class HeuristicPolicy(BaseHeuristicPolicy):
             0
         ]
 
-        return action
+        # Solver tolerances can leave controls just outside the action bounds.
+        return torch.clamp(action, -u_range, u_range)
 
 
 if __name__ == "__main__":
