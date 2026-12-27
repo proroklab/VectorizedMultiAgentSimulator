@@ -7,6 +7,7 @@ import random
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 import torch
 
@@ -321,3 +322,16 @@ def test_seeding():
     env.seed(1)
     env.reset()
     assert random_obs == torch.randn(1)
+
+
+def test_x_to_rgb_colormap():
+    pytest.importorskip("matplotlib")
+    from vmas.simulator.utils import x_to_rgb_colormap
+
+    colors = x_to_rgb_colormap(
+        np.array([0.0, 0.25, 1.0]), cmap_name="gray", cmap_res=2, alpha=0.6
+    )
+
+    np.testing.assert_allclose(
+        colors, [[0, 0, 0, 0.6], [0.25, 0.25, 0.25, 0.6], [1, 1, 1, 0.6]]
+    )

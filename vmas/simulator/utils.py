@@ -132,9 +132,9 @@ def x_to_rgb_colormap(
     cmap_name: str = "viridis",
     cmap_res: int = 10,
 ):
-    from matplotlib import cm
+    from matplotlib.pyplot import get_cmap
 
-    colormap = cm.get_cmap(cmap_name, cmap_res)(range(cmap_res))[:, :-1]
+    colormap = get_cmap(cmap_name, cmap_res)(range(cmap_res))[:, :-1]
     if low is None:
         low = np.min(x)
     if high is None:
