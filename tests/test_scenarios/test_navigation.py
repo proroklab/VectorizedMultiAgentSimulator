@@ -56,3 +56,16 @@ class TestNavigation:
                 for env_index, done in enumerate(dones):
                     if done:
                         self.env.reset_at(env_index)
+
+
+def test_heuristic_respects_per_axis_action_bounds():
+    policy = HeuristicPolicy(continuous_action=True, clf_epsilon=0.4, clf_slack=100.0)
+    # Start at rest with the goal on the opposite side of each axis.
+    pos = torch.tensor([[1, 0], [-1, 0], [0, 1], [0, -1]], dtype=torch.float64)
+    obs = torch.cat((pos, torch.zeros_like(pos), 2 * pos), dim=1)
+    u_range = torch.tensor([1.0, 0.5], dtype=pos.dtype)
+
+    action = policy.compute_action(obs, u_range)
+
+    assert torch.all(action.abs() <= u_range)
+    torch.testing.assert_close(action, -pos * u_range, atol=1e-3, rtol=0.0)
