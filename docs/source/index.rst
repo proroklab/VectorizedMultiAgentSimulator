@@ -44,7 +44,6 @@ Forthcoming doc sections:
    usage/quickstart
    usage/notebooks
    usage/installation
-   usage/running
    usage/citing
 
 .. toctree::
