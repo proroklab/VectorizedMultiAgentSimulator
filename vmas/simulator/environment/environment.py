@@ -3,6 +3,7 @@
 #  This source code is licensed under the license found in the
 #  LICENSE file in the root directory of this source tree.
 import contextlib
+import functools
 import math
 import random
 from ctypes import byref
@@ -28,23 +29,60 @@ from vmas.simulator.utils import (
 )
 
 
+def _get_gpu_index(device: DEVICE_TYPING) -> Optional[int]:
+    """Returns the index of the GPU, or None if the device is not a GPU."""
+    device = torch.device(device)
+    if device.type != "cuda":
+        return None
+    return torch.cuda.current_device() if device.index is None else device.index
+
+
 @contextlib.contextmanager
-def local_seed(vmas_random_state):
+def _local_random_state(vmas_random_state: List, device: DEVICE_TYPING):
+    """Uses the random state of vmas inside of the context, and restores the outside one after it.
+
+    Of the GPUs, only the one of the env is considered, as the env does not use the others.
+    """
+    gpu = _get_gpu_index(device)
     torch_state = torch.random.get_rng_state()
     np_state = np.random.get_state()
     py_state = random.getstate()
+    gpu_state = None if gpu is None else torch.cuda.get_rng_state(gpu)
 
     torch.random.set_rng_state(vmas_random_state[0])
     np.random.set_state(vmas_random_state[1])
     random.setstate(vmas_random_state[2])
-    yield
-    vmas_random_state[0] = torch.random.get_rng_state()
-    vmas_random_state[1] = np.random.get_state()
-    vmas_random_state[2] = random.getstate()
+    vmas_gpu_states = vmas_random_state[3]
+    if gpu in vmas_gpu_states:
+        torch.cuda.set_rng_state(vmas_gpu_states[gpu], gpu)
+    elif gpu is not None:
+        # This is the first time that vmas uses this GPU
+        torch.cuda.default_generators[gpu].manual_seed(torch.initial_seed())
+    try:
+        yield
+    finally:
+        vmas_random_state[0] = torch.random.get_rng_state()
+        vmas_random_state[1] = np.random.get_state()
+        vmas_random_state[2] = random.getstate()
 
-    torch.random.set_rng_state(torch_state)
-    np.random.set_state(np_state)
-    random.setstate(py_state)
+        torch.random.set_rng_state(torch_state)
+        np.random.set_state(np_state)
+        random.setstate(py_state)
+        if gpu is not None:
+            vmas_gpu_states[gpu] = torch.cuda.get_rng_state(gpu)
+            torch.cuda.set_rng_state(gpu_state, gpu)
+
+
+def local_seed(vmas_random_state):
+    def decorator(method):
+        @functools.wraps(method)
+        def wrapper(self, *args, **kwargs):
+            with _local_random_state(vmas_random_state, self.device):
+                return method(self, *args, **kwargs)
+
+        return wrapper
+
+    return decorator
 
 
 class Environment(TorchVectorizedObject):
@@ -60,9 +98,9 @@ class Environment(TorchVectorizedObject):
         torch.random.get_rng_state(),
         np.random.get_state(),
         random.getstate(),
+        {},  # The state of each GPU used by vmas
     ]
 
-    @local_seed(vmas_random_state)
     def __init__(
         self,
         scenario: BaseScenario,
@@ -86,7 +124,10 @@ class Environment(TorchVectorizedObject):
         self.scenario = scenario
         self.num_envs = num_envs
         TorchVectorizedObject.__init__(self, num_envs, torch.device(device))
-        self.world = self.scenario.env_make_world(self.num_envs, self.device, **kwargs)
+        with _local_random_state(self.vmas_random_state, self.device):
+            self.world = self.scenario.env_make_world(
+                self.num_envs, self.device, **kwargs
+            )
 
         self.agents = self.world.policy_agents
         self.n_agents = len(self.agents)
@@ -97,7 +138,8 @@ class Environment(TorchVectorizedObject):
         self.grad_enabled = grad_enabled
         self.terminated_truncated = terminated_truncated
 
-        observations = self._reset(seed=seed)
+        with _local_random_state(self.vmas_random_state, self.device):
+            observations = self._reset(seed=seed)
 
         # configure spaces
         self.multidiscrete_actions = multidiscrete_actions
@@ -317,7 +359,14 @@ class Environment(TorchVectorizedObject):
         """
         if seed is None:
             seed = 0
-        torch.manual_seed(seed)
+        gpu = _get_gpu_index(self.device)
+        if gpu is not None:
+            torch.cuda.default_generators[gpu].manual_seed(seed)
+        if gpu is not None or torch.device(self.device).type == "cpu":
+            # torch.manual_seed would also seed the GPUs that the env does not use
+            torch.default_generator.manual_seed(seed)
+        else:
+            torch.manual_seed(seed)
         np.random.seed(seed)
         random.seed(seed)
         return [seed]
