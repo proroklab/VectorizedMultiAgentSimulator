@@ -41,6 +41,7 @@ Forthcoming doc sections:
    :maxdepth: 1
    :caption: Using
 
+   usage/quickstart
    usage/notebooks
    usage/installation
    usage/running
