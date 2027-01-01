@@ -140,3 +140,38 @@ def test_gym_wrapper(
         ), f"Expected info to be a dictionary but got {type(info)}"
 
     assert done, "Expected done to be True after 100 steps"
+
+
+@pytest.mark.parametrize("wrapper", ["gym", "gymnasium", "gymnasium_vec"])
+@pytest.mark.parametrize("continuous_actions", [True, False])
+def test_dict_actions(wrapper, continuous_actions):
+    if wrapper != "gym":
+        pytest.importorskip("gymnasium")
+        pytest.importorskip("shimmy")
+
+    def make():
+        env = make_env(
+            scenario="balance",
+            num_envs=3 if wrapper == "gymnasium_vec" else 1,
+            continuous_actions=continuous_actions,
+            dict_spaces=True,
+            wrapper=wrapper,
+            terminated_truncated=wrapper != "gym",
+            seed=0,
+        )
+        env.reset(seed=0)
+        return env
+
+    env_dict, env_list = make(), make()
+    actions = env_dict.action_space.sample()
+    names = [agent.name for agent in env_dict.unwrapped.agents]
+
+    # The order of the agents in the dictionary does not matter
+    obs_dict = env_dict.step({name: actions[name] for name in reversed(names)})[0]
+    obs_list = env_list.step([actions[name] for name in names])[0]
+    for name in names:
+        np.testing.assert_array_equal(obs_dict[name], obs_list[name])
+
+    del actions[names[0]]
+    with pytest.raises(AssertionError, match="Expecting actions for agents"):
+        env_dict.step(actions)
