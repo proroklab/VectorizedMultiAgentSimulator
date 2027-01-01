@@ -368,13 +368,14 @@ class Environment(TorchVectorizedObject):
         assert (
             len(actions) == self.n_agents
         ), f"Expecting actions for {self.n_agents}, got {len(actions)} actions"
+        actions = list(actions)  # Do not change the list of the caller
         for i in range(len(actions)):
             if not isinstance(actions[i], Tensor):
                 actions[i] = torch.tensor(
                     actions[i], dtype=torch.float32, device=self.device
                 )
             if len(actions[i].shape) == 1:
-                actions[i].unsqueeze_(-1)
+                actions[i] = actions[i].unsqueeze(-1)
             assert (
                 actions[i].shape[0] == self.num_envs
             ), f"Actions used in input of env must be of len {self.num_envs}, got {actions[i].shape[0]}"
