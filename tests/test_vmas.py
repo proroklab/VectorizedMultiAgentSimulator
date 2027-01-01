@@ -410,6 +410,71 @@ def test_step_does_not_change_actions(num_envs=3):
         assert action.shape == (num_envs,)
 
 
+def test_seeding_after_error():
+    """The random state outside of vmas is also restored when a step fails."""
+    env = make_env(scenario="balance", num_envs=2, seed=0)
+    torch.manual_seed(0)
+    random_number = torch.randn(1)
+    torch.manual_seed(0)
+    with pytest.raises(AssertionError, match="out of its range"):
+        env.step([torch.full((2, 2), 10.0) for _ in env.agents])
+    assert random_number == torch.randn(1)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+@pytest.mark.parametrize("device", ["cpu", "cuda", "cuda:1"])
+def test_seeding_cuda(device):
+    if device == "cuda:1" and torch.cuda.device_count() < 2:
+        pytest.skip("requires two GPUs")
+
+    def get_random_numbers():
+        return [
+            torch.randn(3, device=f"cuda:{i}").cpu()
+            for i in range(torch.cuda.device_count())
+        ]
+
+    # vmas does not affect the outside
+    torch.manual_seed(0)
+    random_numbers = get_random_numbers()
+    torch.manual_seed(0)
+    env = make_env(scenario="balance", num_envs=2, seed=1, device=device)
+    env.step(env.get_random_actions())
+    env.reset(seed=2)
+    for before, after in zip(random_numbers, get_random_numbers()):
+        assert torch.equal(before, after)
+
+    # The outside does not affect vmas
+    random_obs = env.reset(seed=3)[0]
+    env.seed(3)
+    torch.manual_seed(1)
+    assert torch.equal(random_obs, env.reset()[0])
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda", "cuda:1"])
+def test_seeding_only_uses_gpu_of_env(device, monkeypatch):
+    """The random state of a GPU is only read and written by the envs that run on it."""
+    gpu = {"cpu": None, "cuda": 0, "cuda:1": 1}[device]
+    if gpu is not None and torch.cuda.device_count() <= gpu:
+        pytest.skip(f"requires {gpu + 1} GPUs")
+    used_gpus = set()
+    get_rng_state, set_rng_state = torch.cuda.get_rng_state, torch.cuda.set_rng_state
+
+    def mock_get_rng_state(device="cuda"):
+        used_gpus.add(device)
+        return get_rng_state(device)
+
+    def mock_set_rng_state(new_state, device="cuda"):
+        used_gpus.add(device)
+        set_rng_state(new_state, device)
+
+    for module in (torch.cuda, torch.cuda.random):
+        monkeypatch.setattr(module, "get_rng_state", mock_get_rng_state)
+        monkeypatch.setattr(module, "set_rng_state", mock_set_rng_state)
+    env = make_env(scenario="balance", num_envs=2, seed=0, device=device)
+    env.step(env.get_random_actions())
+    assert used_gpus == (set() if gpu is None else {gpu})
+
+
 def test_x_to_rgb_colormap():
     pytest.importorskip("matplotlib")
     from vmas.simulator.utils import x_to_rgb_colormap
