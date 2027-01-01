@@ -391,6 +391,25 @@ def test_cuda(scenario, num_envs=3, n_steps=3):
     assert dones.device.type == "cuda"
 
 
+@pytest.mark.parametrize("scenario", scenario_names())
+def test_reward_shape(scenario, num_envs=3):
+    env = make_env(scenario=scenario, num_envs=num_envs, seed=0)
+    _, rews, _, _ = env.step(env.get_random_actions())
+    assert all(rew.shape == (num_envs,) for rew in rews)
+
+
+def test_step_does_not_change_actions(num_envs=3):
+    env = make_env(
+        scenario="balance", num_envs=num_envs, seed=0, continuous_actions=False
+    )
+    actions = env.get_random_actions()
+    actions_before = list(actions)
+    env.step(actions)
+    for action, action_before in zip(actions, actions_before):
+        assert action is action_before
+        assert action.shape == (num_envs,)
+
+
 def test_x_to_rgb_colormap():
     pytest.importorskip("matplotlib")
     from vmas.simulator.utils import x_to_rgb_colormap
