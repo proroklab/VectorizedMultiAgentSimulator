@@ -76,7 +76,7 @@ class Scenario(BaseScenario):
         )
 
     def reward(self, agent: Agent):
-        return torch.zeros(self.world.batch_dim)
+        return torch.zeros(self.world.batch_dim, device=self.world.device)
 
     def observation(self, agent: Agent):
         observations = [

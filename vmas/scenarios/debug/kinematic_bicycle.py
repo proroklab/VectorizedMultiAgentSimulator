@@ -3,6 +3,7 @@
 #  This source code is licensed under the license found in the
 #  LICENSE file in the root directory of this source tree.
 
+import math
 import typing
 from typing import List
 
@@ -32,9 +33,7 @@ class Scenario(BaseScenario):
         l_r = kwargs.pop(
             "l_r", 0.1
         )  # Distance between the rear axle and the center of gravity
-        max_steering_angle = kwargs.pop(
-            "max_steering_angle", torch.deg2rad(torch.tensor(30.0))
-        )
+        max_steering_angle = kwargs.pop("max_steering_angle", math.radians(30.0))
         max_speed = kwargs.pop("max_speed", 1.0)
         ScenarioUtils.check_kwargs_consumed(kwargs)
 
@@ -87,7 +86,7 @@ class Scenario(BaseScenario):
         )
 
     def reward(self, agent: Agent):
-        return torch.zeros(self.world.batch_dim)
+        return torch.zeros(self.world.batch_dim, device=self.world.device)
 
     def observation(self, agent: Agent):
         observations = [

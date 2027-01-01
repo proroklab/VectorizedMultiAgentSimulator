@@ -379,6 +379,17 @@ def test_seeding():
     assert random_obs == torch.randn(1)
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+@pytest.mark.parametrize("scenario", scenario_names())
+def test_cuda(scenario, num_envs=3, n_steps=3):
+    env = make_env(scenario=scenario, num_envs=num_envs, seed=0, device="cuda")
+    for _ in range(n_steps):
+        obs, rews, dones, infos = env.step(env.get_random_actions())
+        env.reset_at(0)
+    assert all(rew.device.type == "cuda" for rew in rews)
+    assert dones.device.type == "cuda"
+
+
 def test_x_to_rgb_colormap():
     pytest.importorskip("matplotlib")
     from vmas.simulator.utils import x_to_rgb_colormap
