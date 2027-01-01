@@ -758,7 +758,7 @@ class Entity(TorchVectorizedObject, Observable, ABC):
         else:
             value = prop.fget(entity)
             value[batch_index] = new
-        self.notify_observers()
+        self.notify_observers(batch_index=batch_index)
 
     @override(TorchVectorizedObject)
     def to(self, device: torch.device):

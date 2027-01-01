@@ -14,10 +14,11 @@ import torch
 import vmas
 from vmas import make_env
 from vmas.examples.use_vmas_env import use_vmas_env
-from vmas.simulator.core import Agent, World
+from vmas.simulator.core import Agent, Box, World
 from vmas.simulator.dynamics.forward import Forward
 from vmas.simulator.dynamics.holonomic import Holonomic
 from vmas.simulator.dynamics.holonomic_with_rot import HolonomicWithRotation
+from vmas.simulator.joints import Joint
 from vmas.simulator.scenario import BaseScenario
 
 
@@ -390,3 +391,54 @@ def test_x_to_rgb_colormap():
     np.testing.assert_allclose(
         colors, [[0, 0, 0, 0.6], [0.25, 0.25, 0.25, 0.6], [1, 1, 1, 0.6]]
     )
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "ball_trajectory",
+        "buzz_wire",
+        "joint_passage",
+        "joint_passage_size",
+        "waterfall",
+    ],
+)
+def test_partial_reset_does_not_move_other_joints(scenario, num_envs=3, n_steps=10):
+    env = make_env(scenario=scenario, num_envs=num_envs, seed=0)
+    for _ in range(n_steps):
+        env.step(env.get_random_actions())
+    joints = [landmark for landmark in env.world.landmarks if landmark.is_joint]
+    before = [(joint.state.pos.clone(), joint.state.rot.clone()) for joint in joints]
+
+    env.reset_at(0)
+
+    assert len(joints)
+    for joint, (pos, rot) in zip(joints, before):
+        assert torch.equal(joint.state.pos[1:], pos[1:])
+        assert torch.equal(joint.state.rot[1:], rot[1:])
+
+
+def test_partial_reset_does_not_unlock_other_joints(n_steps=200):
+    """A joint that cannot rotate has to keep its angle while another env resets."""
+    world = World(batch_dim=2, device=torch.device("cpu"), substeps=5, joint_force=900)
+    agents = [
+        Agent(name=f"agent_{i}", shape=Box(0.3, 0.1), rotatable=True) for i in range(2)
+    ]
+    for agent in agents:
+        world.add_agent(agent)
+    world.add_joint(Joint(*agents, dist=0.5, rotate_a=False, rotate_b=False))
+
+    def reset(env_index):
+        for agent, x in zip(agents, [-0.25, 0.25]):
+            agent.set_pos(torch.tensor([x, 0.0]), batch_index=env_index)
+            agent.set_rot(torch.zeros(1), batch_index=env_index)
+
+    reset(env_index=None)
+    for _ in range(n_steps):
+        agents[0].state.torque = torch.full((2, 1), 0.02)
+        agents[1].state.torque = torch.full((2, 1), -0.02)
+        world.step()
+        reset(env_index=0)
+
+    relative_angle = agents[0].state.rot[1] - agents[1].state.rot[1]
+    assert relative_angle.abs() < 0.1
