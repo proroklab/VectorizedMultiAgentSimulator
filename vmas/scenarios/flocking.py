@@ -25,6 +25,7 @@ class Scenario(BaseScenario):
 
         self.collision_reward = kwargs.pop("collision_reward", -0.1)
         self.dist_shaping_factor = kwargs.pop("dist_shaping_factor", 1)
+        self.movable_target = kwargs.pop("movable_target", True)
         ScenarioUtils.check_kwargs_consumed(kwargs)
 
         self.plot_grid = True
@@ -39,6 +40,7 @@ class Scenario(BaseScenario):
         self._target = Agent(
             name="target",
             collide=True,
+            movable=self.movable_target,
             color=Color.GREEN,
             render_action=True,
             action_script=self.action_script_creator(),
@@ -83,6 +85,11 @@ class Scenario(BaseScenario):
 
     def action_script_creator(self):
         def action_script(agent, world):
+            if not self.movable_target:
+                agent.action.u = torch.zeros(
+                    (world.batch_dim, world.dim_p), device=world.device
+                )
+                return
             t = self.t / 30
             agent.action.u = torch.stack([torch.cos(t), torch.sin(t)], dim=1)
 

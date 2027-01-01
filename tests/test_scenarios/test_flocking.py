@@ -51,3 +51,23 @@ class TestFlocking:
                 actions.append(action_agent)
 
             obs, new_rews, dones, _ = self.env.step(actions)
+
+    @pytest.mark.parametrize("movable_target", [True, False])
+    def test_movable_target(self, movable_target, n_steps=10, n_envs=4):
+        self.setup_env(n_envs=n_envs, movable_target=movable_target)
+        self.env.reset()
+
+        target = self.env.world.agents[0]
+        assert target.name == "target"
+        # The target is scripted, so it is never a policy agent
+        assert target not in self.env.world.policy_agents
+        initial_pos = target.state.pos.clone()
+
+        for _ in range(n_steps):
+            actions = [torch.zeros(n_envs, 2) for _ in self.env.world.policy_agents]
+            self.env.step(actions)
+
+        if movable_target:
+            assert not torch.allclose(target.state.pos, initial_pos)
+        else:
+            assert torch.allclose(target.state.pos, initial_pos)
