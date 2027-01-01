@@ -118,12 +118,21 @@ class Joint(vmas.simulator.utils.Observer):
                 ),
             ]
 
-    def notify(self, observable, *args, **kwargs):
+    def notify(self, observable, batch_index: Optional[int] = None):
+        """Moves the joint to its entities, only in ``batch_index`` if it is not None."""
+
+        def update(new, old):
+            if batch_index is None or old is None:
+                return new
+            return vmas.simulator.utils.TorchUtils.where_from_index(
+                batch_index, new, old
+            )
+
         pos_a = self.joint_constraints[0].pos_point(self.entity_a)
         pos_b = self.joint_constraints[1].pos_point(self.entity_b)
 
         self.landmark.set_pos(
-            (pos_a + pos_b) / 2,
+            update((pos_a + pos_b) / 2, self.landmark.state.pos),
             batch_index=None,
         )
 
@@ -133,15 +142,21 @@ class Joint(vmas.simulator.utils.Observer):
         ).unsqueeze(-1)
 
         self.landmark.set_rot(
-            angle,
+            update(angle, self.landmark.state.rot),
             batch_index=None,
         )
 
         # If we do not allow rotation, and we did not provide a fixed rotation value, we infer it
         if not self.rotate_a and self.fixed_rotation_a is None:
-            self.joint_constraints[0].fixed_rotation = angle - self.entity_a.state.rot
+            self.joint_constraints[0].fixed_rotation = update(
+                angle - self.entity_a.state.rot,
+                self.joint_constraints[0].fixed_rotation,
+            )
         if not self.rotate_b and self.fixed_rotation_b is None:
-            self.joint_constraints[1].fixed_rotation = angle - self.entity_b.state.rot
+            self.joint_constraints[1].fixed_rotation = update(
+                angle - self.entity_b.state.rot,
+                self.joint_constraints[1].fixed_rotation,
+            )
 
 
 # Private class: do not instantiate directly
