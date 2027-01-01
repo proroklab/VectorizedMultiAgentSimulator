@@ -176,6 +176,10 @@ class Scenario(BaseScenario):
                     batch_index=env_index,
                 )
 
+        # The wind on the big agent depends on the positions of the agents
+        self.set_friction()
+
+        for agent in self.world.agents:
             if env_index is None:
                 agent.vel_shaping = (
                     torch.linalg.vector_norm(agent.state.vel - self.desired_vel, dim=-1)
