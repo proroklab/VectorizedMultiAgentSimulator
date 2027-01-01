@@ -19,7 +19,7 @@ __all__ = [
     "mpe_scenarios",
 ]
 
-__version__ = "1.5.2"
+__version__ = "1.5.3"
 
 scenarios = sorted(
     [
