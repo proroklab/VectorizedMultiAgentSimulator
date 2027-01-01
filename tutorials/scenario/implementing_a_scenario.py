@@ -128,3 +128,5 @@ print(f"final mean distance to goal (agent 0): {final_distance:.3f}")
 print(f"dones: {dones.tolist()}")
 assert final_distance < 0.2
 print("agents reached the goal with a proportional controller")
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/implementing_a_scenario.png"
