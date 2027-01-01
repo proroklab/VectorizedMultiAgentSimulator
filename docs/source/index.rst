@@ -44,6 +44,7 @@ Forthcoming doc sections:
    usage/notebooks
    usage/installation
    usage/running
+   usage/custom_scenario
    usage/citing
 
 .. toctree::
