@@ -5,7 +5,7 @@
 
 from abc import ABC, abstractmethod
 from collections import namedtuple
-from typing import List, Optional
+from typing import Dict, List, Optional, Union
 
 import numpy as np
 import torch
@@ -91,7 +91,13 @@ class BaseGymWrapper(ABC):
             info=info,
         )
 
-    def _action_list_to_tensor(self, list_in: List) -> List:
+    def _action_list_to_tensor(self, list_in: Union[List, Dict]) -> List:
+        if isinstance(list_in, dict):
+            agent_names = [agent.name for agent in self._env.agents]
+            assert set(list_in) == set(
+                agent_names
+            ), f"Expecting actions for agents {agent_names}, got {list(list_in)}"
+            list_in = [list_in[name] for name in agent_names]
         assert (
             len(list_in) == self._env.n_agents
         ), f"Expecting actions for {self._env.n_agents} agents, got {len(list_in)} actions"
