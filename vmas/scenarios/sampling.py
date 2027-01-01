@@ -282,8 +282,9 @@ class Scenario(BaseScenario):
         observations = [
             agent.state.pos,
             agent.state.vel,
-            agent.sensors[0].measure(),
         ]
+        if self.collisions:
+            observations.append(agent.sensors[0].measure())
 
         for delta in [
             [self.grid_spacing, 0],

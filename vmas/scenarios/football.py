@@ -1430,7 +1430,7 @@ class Scenario(BaseScenario):
                 else torch.cat(obs["adversaries"], dim=-1)
             ]
 
-        if self.observe_teammates:
+        if self.observe_teammates and len(teammate_poses):
             obs["teammates"] = []
             for teammate_pos, teammate_force, teammate_vel in zip(
                 teammate_poses, teammate_forces, teammate_vels

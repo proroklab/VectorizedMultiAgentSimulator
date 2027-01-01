@@ -63,3 +63,23 @@ class TestFootball:
                     for env_index, done in enumerate(dones):
                         if done:
                             self.env.reset_at(env_index)
+
+    @pytest.mark.parametrize("n_blue_agents,n_red_agents", [(1, 3), (3, 1), (1, 1)])
+    @pytest.mark.parametrize("dict_obs", [True, False])
+    def test_one_agent_team(
+        self, n_blue_agents, n_red_agents, dict_obs, n_envs=4, n_steps=5
+    ):
+        self.setup_env(
+            n_envs=n_envs,
+            n_blue_agents=n_blue_agents,
+            n_red_agents=n_red_agents,
+            ai_red_agents=False,
+            dict_obs=dict_obs,
+        )
+        for _ in range(n_steps):
+            obs, _, _, _ = self.env.step(self.env.get_random_actions())
+        if dict_obs:
+            for o, n_team in zip(
+                obs, [n_blue_agents] * n_blue_agents + [n_red_agents] * n_red_agents
+            ):
+                assert ("teammates" in o) == (n_team > 1)
