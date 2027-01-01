@@ -5,6 +5,8 @@
 Implementing a scenario
 =======================
 
+Tutorial level: Level 2 — Writing scenarios. Prerequisite: Level 1 tutorials.
+
 A scenario subclasses ``BaseScenario`` and implements four methods:
 ``make_world``, ``reset_world_at``, ``observation`` and ``reward``
 (``done`` and ``info`` are optional). Everything is written in a
