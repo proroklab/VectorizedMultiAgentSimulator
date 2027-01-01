@@ -6,8 +6,9 @@ One environment, one device, many parallel worlds
 
 A VMAS environment simulates ``num_envs`` copies of the same scenario in
 parallel, all on a single device. There is no distributed mode: to use
-several GPUs, run one environment per process (for example one per DDP
-rank), each on its own GPU.
+several GPUs, run one environment per process (for example one per
+process under PyTorch DDP, distributed data parallel), each on its
+own GPU.
 
 .. code-block:: python
 
@@ -17,7 +18,8 @@ rank), each on its own GPU.
     obs = env.reset()  # list of (1024, obs_size) CUDA tensors
 
 All tensors returned by ``reset`` and ``step`` live on the environment's
-device, and actions must be passed on the same device. ``env.to(device)``
+device, and actions must be passed on the same device — actions on
+the wrong device raise a device-mismatch error. ``env.to(device)``
 moves an existing environment.
 
 What runs on GPU
@@ -54,3 +56,20 @@ with your scenario: sensors (lidar), joints and many agents all add
 per-step work. Seeding/RNG isolation adds a fixed, tiny overhead per
 call (only the environment's own GPU state is swapped), independent of
 ``num_envs``.
+
+Measured on CPU (``navigation``, default agents, 4-vCPU VM; your
+hardware and scenario will differ — measure, don't extrapolate):
+
+.. list-table::
+   :header-rows: 1
+
+   * - ``num_envs``
+     - Env-steps / second
+   * - 1
+     - 77
+   * - 32
+     - 1,287
+   * - 256
+     - 5,959
+   * - 1,024
+     - 13,601
