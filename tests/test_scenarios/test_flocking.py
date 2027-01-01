@@ -4,6 +4,7 @@
 #  LICENSE file in the root directory of this source tree.
 
 import pytest
+import torch
 
 from vmas import make_env
 from vmas.scenarios import flocking
@@ -23,6 +24,13 @@ class TestFlocking:
             **kwargs,
         )
         self.env.seed(0)
+
+    @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+    def test_heuristic_cuda(self):
+        policy = flocking.HeuristicPolicy(continuous_action=True)
+        obs = torch.rand(4, 18, device="cuda")
+        action = policy.compute_action(obs, u_range=1.0)
+        assert torch.allclose(action.cpu(), policy.compute_action(obs.cpu(), 1.0))
 
     @pytest.mark.parametrize("n_agents", [1, 5])
     def test_heuristic(self, n_agents, n_steps=50, n_envs=4):
