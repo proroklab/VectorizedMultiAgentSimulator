@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Dynamics models: how actions move an agent
 ==========================================
+
+Tutorial level: Level 3 — Inside the simulator. Prerequisite: Level 2 (writing scenarios).
 
 An agent's *dynamics* translate its action into forces and torques. The
 default is ``Holonomic`` -- the action is a 2D force, so the agent can

@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Communication actions
 =====================
+
+Tutorial level: Level 1 — Using the environment. Prerequisite: quickstart.
 
 Agents can exchange learned messages: a scenario sets ``dim_c`` on the
 world, and every non-silent agent gets ``dim_c`` extra action dimensions

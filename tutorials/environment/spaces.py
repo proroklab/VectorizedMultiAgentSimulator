@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Observation and action spaces
 =============================
+
+Tutorial level: Level 1 — Using the environment. Prerequisite: quickstart.
 
 VMAS exposes gym-style spaces per agent: ``env.observation_space`` and
 ``env.action_space`` are tuples (or dicts, with ``dict_spaces=True``) with

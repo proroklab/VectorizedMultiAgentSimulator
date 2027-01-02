@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Sensors: lidar range measurements
 =================================
+
+Tutorial level: Level 3 — Inside the simulator. Prerequisite: Level 2 (writing scenarios).
 
 Agents can carry sensors; the built-in one is a ``Lidar`` that casts
 rays around the agent and returns the distance to the nearest entity in

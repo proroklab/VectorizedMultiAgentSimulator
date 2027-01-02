@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Joints: rigidly connecting entities
 ===================================
+
+Tutorial level: Level 3 — Inside the simulator. Prerequisite: Level 2 (writing scenarios).
 
 A ``Joint`` constrains two entities to keep a fixed distance (and,
 optionally, fixed relative rotation), like a rigid rod between them.

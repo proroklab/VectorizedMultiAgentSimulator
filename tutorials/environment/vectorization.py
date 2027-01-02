@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Vectorization and partial resets
 ================================
+
+Tutorial level: Level 1 — Using the environment. Prerequisite: quickstart.
 
 VMAS simulates ``num_envs`` copies of a scenario in one batched tensor
 computation. This tutorial shows the batch layout, how to reset a single

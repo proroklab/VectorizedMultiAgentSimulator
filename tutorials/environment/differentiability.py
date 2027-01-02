@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Differentiability: backprop through the simulator
 =================================================
+
+Tutorial level: Level 1 — Using the environment. Prerequisite: quickstart.
 
 VMAS is implemented in PyTorch, so with ``grad_enabled=True`` gradients
 flow from observations and rewards back to the actions that caused them.

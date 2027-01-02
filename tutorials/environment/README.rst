@@ -1,5 +1,7 @@
-Environment tutorials
-=====================
+Level 1 — Using the environment
+===============================
+
+You treat VMAS as a black box: create an env, read observations, send actions. Start here; prerequisite is only the 5-minute quickstart.
 
 How you interact with a VMAS environment from the outside:
 

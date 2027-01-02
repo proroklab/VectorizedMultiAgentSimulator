@@ -1,10 +1,13 @@
 #  Copyright (c) ProrokLab.
 #  All rights reserved.
 
+
 """
 
 Gravity
 =======
+
+Tutorial level: Level 3 — Inside the simulator. Prerequisite: Level 2 (writing scenarios).
 
 Most VMAS scenarios are top-down and have no gravity. For side-view
 tasks, ``World`` accepts a ``gravity`` vector: every movable entity then
