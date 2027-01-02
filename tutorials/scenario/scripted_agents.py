@@ -203,4 +203,4 @@ print("the hand-written heuristic beats random and zero baselines")
 #    :alt: Scripted target with heuristic flocking agents
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/scripted_agents.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/scenario/scripted_agents.gif"

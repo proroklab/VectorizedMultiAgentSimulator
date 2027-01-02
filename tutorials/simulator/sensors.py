@@ -115,4 +115,4 @@ print(f"observation size now: {obs24[0].shape[-1]}")
 #    :alt: Lidar rays and per-ray readings as an obstacle approaches
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/sensors.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/simulator/sensors.gif"

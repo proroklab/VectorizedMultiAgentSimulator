@@ -145,4 +145,9 @@ print("dict_spaces round-trip OK")
 #      - ``dict_spaces=True``
 #      - dict keyed by agent name (any mode above)
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/spaces.png"
+######################################################################
+# .. image:: ../../../../../tutorials/environment/spaces.gif
+#    :alt: Continuous, discrete and multi-discrete actions on the same task
+#    :width: 100%
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/environment/spaces.gif"

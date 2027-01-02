@@ -107,10 +107,14 @@ print("joint keeps the agents 0.5 apart")
 #      - pin at the edge: agents swing like hinged doors
 #    * - ``collidable=True, width>0``
 #      - the rod itself blocks other entities (default: passes through)
+#    * - chain: ``Joint`` between consecutive entities
+#      - a linked chain (as in the ``waterfall`` debug scenario)
+#    * - ``Joint(mass, joint.landmark, dist=0)``
+#      - a mass attached to the rod itself (as in ``joint_passage``)
 
 ######################################################################
 # .. image:: ../../../../../tutorials/simulator/joints.gif
-#    :alt: Hinge, weld and pin joints under the same push
+#    :alt: Six joint configurations under the same push
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/joints.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/simulator/joints.gif"

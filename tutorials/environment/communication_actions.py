@@ -105,4 +105,4 @@ print("discrete messages arrive as one-hot vectors")
 #    :alt: Speaker messages the goal colour; listener drives to that landmark
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/communication_actions.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/environment/communication.gif"

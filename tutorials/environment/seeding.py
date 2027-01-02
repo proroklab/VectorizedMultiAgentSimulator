@@ -145,4 +145,9 @@ obs_pinned = env.reset(seed=42)
 assert all(torch.equal(a, b) for a, b in zip(obs_pinned, obs_a))
 print("reset(seed=42) stays pinned: seed at reset when envs coexist")
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/seeding.png"
+######################################################################
+# .. image:: ../../../../../tutorials/environment/seeding.gif
+#    :alt: Same seed resets in lockstep; a different seed starts elsewhere
+#    :width: 100%
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/environment/seeding.gif"

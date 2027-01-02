@@ -120,4 +120,4 @@ print("same action: holonomic translates, diff-drive rotates")
 #    :alt: Holonomic vs diff-drive under the same actions
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/dynamics.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/simulator/dynamics.gif"

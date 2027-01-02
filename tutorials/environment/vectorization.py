@@ -68,4 +68,4 @@ print(f"reset_at still returns full batch: {[tuple(o.shape) for o in obs]}")
 #    :alt: Eight parallel envs; env 3 resets while the others keep moving
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/vectorization.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/environment/vectorization.gif"

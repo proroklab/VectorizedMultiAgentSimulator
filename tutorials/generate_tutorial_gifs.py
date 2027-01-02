@@ -18,7 +18,7 @@ Usage (headless rendering needs a virtual display and Mesa libGL)::
     LD_LIBRARY_PATH=$HOME/workspace/tools/blender/blender-4.2.0-linux-x64/lib/mesa \\
     PYTHONPATH=$PWD xvfb-run -a python tutorials/generate_tutorial_gifs.py [NAME ...]
 
-With no arguments all nine GIFs are regenerated in place under
+With no arguments all twelve GIFs are regenerated in place under
 ``tutorials/<level>/``.  Pass names (see ``--list``) to regenerate a
 subset, e.g. ``... generate_tutorial_gifs.py joints camera``.
 """
@@ -289,31 +289,31 @@ def declutter(env):
 
 
 class JointScenario(BaseScenario):
-    """Two box agents joined by a Joint; a grey ball is dropped on the rod."""
+    """Box agents joined by Joint(s); a grey ball is dropped on the rod.
+
+    Boxes are collidable (the default): the ball bounces off boxes in
+    every panel and only the rod collision differs.  The collidable
+    rod keeps a slim ``width=0.02``; ``substeps=20`` and a gentle ball
+    velocity keep the collision from tunnelling through it.
+    """
 
     def __init__(self, kind: str):
         super().__init__()
         self.kind = kind
 
     def make_world(self, batch_dim, device, **kwargs):
-        world = World(batch_dim, device, substeps=10)
-        # collide=False: only the rod/ball collision may differ between panels
-        agent_a = Agent(
-            name="agent_a",
-            collide=False,
-            shape=Box(length=0.22, width=0.12),
-            color=Color.BLUE,
-            alpha=1.0,
-        )
-        agent_b = Agent(
-            name="agent_b",
-            collide=False,
-            shape=Box(length=0.22, width=0.12),
-            color=Color.ORANGE,
-            alpha=1.0,
-        )
-        world.add_agent(agent_a)
-        world.add_agent(agent_b)
+        world = World(batch_dim, device, substeps=20)
+        n_boxes = 4 if self.kind == "chain" else 2
+        colors = [Color.BLUE, Color.ORANGE, Color.GREEN, Color.RED]
+        for i in range(n_boxes):
+            world.add_agent(
+                Agent(
+                    name=f"box_{i}",
+                    shape=Box(length=0.22, width=0.12),
+                    color=colors[i],
+                    alpha=1.0,
+                )
+            )
         self.ball = Landmark(
             name="ball",
             movable=True,
@@ -322,59 +322,112 @@ class JointScenario(BaseScenario):
             drag=0.0,
         )
         world.add_landmark(self.ball)
+        a, b = world.agents[0], world.agents[1]
         if self.kind == "hinge":
-            joint = Joint(agent_a, agent_b, dist=0.5, rotate_a=True, rotate_b=True)
+            joint = Joint(a, b, dist=0.5, rotate_a=True, rotate_b=True)
+            world.add_joint(joint)
         elif self.kind == "weld":
             joint = Joint(
-                agent_a,
-                agent_b,
+                a,
+                b,
                 dist=0.5,
                 rotate_a=False,
                 rotate_b=False,
                 fixed_rotation_a=0.0,
                 fixed_rotation_b=0.0,
             )
+            world.add_joint(joint)
         elif self.kind == "pin":
             joint = Joint(
-                agent_a,
-                agent_b,
+                a,
+                b,
                 anchor_a=(1, 0),
                 anchor_b=(-1, 0),
                 dist=0.0,
                 rotate_a=True,
                 rotate_b=True,
             )
+            world.add_joint(joint)
         elif self.kind == "collidable":
             joint = Joint(
-                agent_a,
-                agent_b,
+                a,
+                b,
                 dist=0.5,
                 rotate_a=True,
                 rotate_b=True,
                 collidable=True,
-                width=0.08,
+                width=0.02,
+            )
+            world.add_joint(joint)
+        elif self.kind == "chain":
+            # waterfall-style: consecutive boxes linked edge to edge
+            for i in range(n_boxes - 1):
+                world.add_joint(
+                    Joint(
+                        world.agents[i],
+                        world.agents[i + 1],
+                        anchor_a=(1, 0),
+                        anchor_b=(-1, 0),
+                        dist=0.12,
+                        rotate_a=True,
+                        rotate_b=True,
+                        collidable=True,
+                        width=0.0,
+                    )
+                )
+        elif self.kind == "mass":
+            joint = Joint(a, b, dist=0.5, rotate_a=True, rotate_b=True)
+            world.add_joint(joint)
+            mass = Landmark(
+                name="mass",
+                movable=True,
+                shape=Sphere(radius=0.07),
+                color=Color.BLACK,
+                mass=3.0,
+            )
+            world.add_landmark(mass)
+            # attach the mass to the rod landmark, off-centre
+            world.add_joint(
+                Joint(
+                    mass,
+                    joint.landmark,
+                    anchor_a=(0, 0),
+                    anchor_b=(0, 0),
+                    dist=0.0,
+                    rotate_a=True,
+                    rotate_b=True,
+                )
             )
         else:
             raise ValueError(self.kind)
-        world.add_joint(joint)
         return world
 
     def reset_world_at(self, env_index=None):
         rows = self.world.batch_dim if env_index is None else 1
-        # pin: centres one box-length apart so the edge anchors coincide;
-        # rod joints: centres exactly `dist` apart
-        offset = 0.11 if self.kind == "pin" else 0.25
-        for agent, x in zip(self.world.agents, (-offset, offset)):
+        if self.kind == "chain":
+            xs = (-0.51, -0.17, 0.17, 0.51)
+        elif self.kind == "pin":
+            xs = (-0.11, 0.11)  # edge anchors coincide
+        else:
+            xs = (-0.25, 0.25)  # centres exactly `dist` apart
+        for agent, x in zip(self.world.agents, xs):
             agent.set_pos(
                 torch.tensor([[x, 0.0]]).expand(rows, 2), batch_index=env_index
             )
             agent.set_rot(torch.zeros(rows, 1), batch_index=env_index)
             agent.set_vel(torch.zeros(rows, 2), batch_index=env_index)
+        for landmark in self.world.landmarks:
+            if landmark.name == "mass":
+                landmark.set_pos(
+                    torch.tensor([[0.0, 0.0]]).expand(rows, 2),
+                    batch_index=env_index,
+                )
+                landmark.set_vel(torch.zeros(rows, 2), batch_index=env_index)
         self.ball.set_pos(
             torch.tensor([[0.0, 0.42]]).expand(rows, 2), batch_index=env_index
         )
         self.ball.set_vel(
-            torch.tensor([[0.0, -0.65]]).expand(rows, 2), batch_index=env_index
+            torch.tensor([[0.0, -0.32]]).expand(rows, 2), batch_index=env_index
         )
 
     def observation(self, agent):
@@ -656,20 +709,39 @@ def build_joints():
             (
                 "weld",
                 "dist=0.5, rotate_a=False, rotate_b=False",
-                "fixed_rotation_a=0, fixed_rotation_b=0",
+                "fixed_rotation_a=0.0, fixed_rotation_b=0.0",
             ),
         ),
         (
             "pin",
             (
                 "pin",
-                "dist=0, anchor_a=(1, 0), anchor_b=(-1, 0)",
+                "dist=0.0, anchor_a=(1, 0), anchor_b=(-1, 0)",
                 "rotate_a=True, rotate_b=True",
             ),
         ),
-        ("collidable", ("collidable rod", "dist=0.5, collidable=True", "width=0.08")),
+        (
+            "collidable",
+            ("collidable rod", "dist=0.5, collidable=True", "width=0.02"),
+        ),
+        (
+            "chain",
+            (
+                "chain of joints",
+                "anchors=(1, 0)/(-1, 0), dist=0.12",
+                "collidable=True, width=0.0 (waterfall)",
+            ),
+        ),
+        (
+            "mass",
+            (
+                "rod + attached mass",
+                "Joint(mass, joint.landmark)",
+                "anchor_b=(0, 0), dist=0.0, mass=3.0",
+            ),
+        ),
     ]
-    size, zoom = (285, 285), 0.58
+    size, zoom = (275, 275), 0.72
     envs = []
     for kind, _ in kinds:
         env = configure(
@@ -678,11 +750,11 @@ def build_joints():
         env.reset(seed=0)
         envs.append(env)
     frames = []
-    n_steps = 56
+    n_steps = 40
     for t in range(n_steps):
-        # identical couple in every panel: agent_a pushed down, agent_b up,
-        # reversing twice so the assembly rocks instead of spinning away
-        sign = 1.0 if t < 18 else (-1.0 if t < 36 else 1.0)
+        # identical couple push in every panel, reversing twice so the
+        # assembly rocks instead of spinning away
+        sign = 1.0 if t < 15 else (-1.0 if t < 30 else 1.0)
         panels = []
         for (kind, label), env in zip(kinds, envs):
             image = render(env)
@@ -703,28 +775,34 @@ def build_joints():
             panels.append(Panel(image, label))
         frames.append(
             compose(
-                "Joints: four configurations",
-                f"actions: a=[0,{-0.55 * sign:+.2f}]  b=[0,{0.55 * sign:+.2f}]",
+                "Joints: six configurations",
+                f"push: left=[0,{-0.45 * sign:+.2f}]  right=[0,{0.45 * sign:+.2f}]",
                 panels,
-                cols=2,
-                footer="ball passes through non-collidable rods, deflects off "
-                "the collidable one (agents collide=False)",
+                cols=3,
+                footer="boxes collidable; ball passes through non-collidable "
+                "rods, deflects off the collidable one",
             )
         )
-        for env in envs:
-            env.step(
-                [
-                    torch.tensor([[0.0, -0.55 * sign]]),
-                    torch.tensor([[0.0, 0.55 * sign]]),
+        for (kind, _), env in zip(kinds, envs):
+            if kind == "chain":
+                actions = [
+                    torch.tensor([[0.0, -0.45 * sign]]),
+                    torch.zeros(1, 2),
+                    torch.zeros(1, 2),
+                    torch.tensor([[0.0, 0.45 * sign]]),
                 ]
-            )
+            else:
+                actions = [
+                    torch.tensor([[0.0, -0.45 * sign]]),
+                    torch.tensor([[0.0, 0.45 * sign]]),
+                ]
+            env.step(actions)
     return (
         frames,
         110,
         (
-            "hinge boxes keep heading while rod rotates; weld boxes "
-            "rotate with rod; pin rotates about shared edge anchor; "
-            "ball deflects only off collidable rod"
+            "hinge/weld/pin/collidable rod/chain/rod+mass under the same "
+            "push; ball deflects only off collidable rod and boxes"
         ),
     )
 
@@ -1360,6 +1438,178 @@ def build_controllers():
     )
 
 
+def _pd_actions(env):
+    """Hand PD toward each agent's goal (navigation panels)."""
+    return [
+        torch.clamp(
+            2.0 * (agent.goal.state.pos - agent.state.pos) - 0.5 * agent.state.vel,
+            -1,
+            1,
+        )
+        for agent in env.agents
+    ]
+
+
+def build_seeding():
+    size, zoom = (275, 275), 1.15
+    specs = [
+        (42, ("reset(seed=42)", "first env")),
+        (42, ("reset(seed=42)", "second env: identical")),
+        (43, ("reset(seed=43)", "different seed, different start")),
+    ]
+    envs, starts = [], []
+    for seed, _ in specs:
+        env = configure(
+            vmas.make_env("navigation", num_envs=1, seed=0, n_agents=2), size, zoom
+        )
+        declutter(env)
+        obs = env.reset(seed=seed)
+        starts.append([o.clone() for o in obs])
+        envs.append(env)
+    assert all(torch.equal(a, b) for a, b in zip(starts[0], starts[1]))
+    assert not all(torch.equal(a, b) for a, b in zip(starts[0], starts[2]))
+    frames = []
+    for _ in range(48):
+        panels = [Panel(render(env), label) for env, (_, label) in zip(envs, specs)]
+        frames.append(
+            compose(
+                "Seeding: same seed, same reset",
+                "same PD actions in every panel",
+                panels,
+                cols=3,
+                footer="panels 1-2 stay in lockstep; seed 43 starts elsewhere",
+            )
+        )
+        for env in envs:
+            env.step(_pd_actions(env))
+    return (
+        frames,
+        100,
+        "reset(seed=42) twice identical and in lockstep; seed=43 differs",
+    )
+
+
+def build_spaces():
+    size, zoom = (275, 275), 1.15
+    specs = [
+        ({}, ("continuous (default)", "action: (num_envs, 2) floats")),
+        (
+            {"continuous_actions": False},
+            ("discrete", "continuous_actions=False"),
+        ),
+        (
+            {"continuous_actions": False, "multidiscrete_actions": True},
+            ("multi-discrete", "multidiscrete_actions=True"),
+        ),
+    ]
+    envs = []
+    for kwargs, _ in specs:
+        env = configure(
+            vmas.make_env("navigation", num_envs=1, seed=0, n_agents=2, **kwargs),
+            size,
+            zoom,
+        )
+        declutter(env)
+        env.reset(seed=0)
+        envs.append(env)
+    frames = []
+    for _ in range(56):
+        panels = [Panel(render(env), label) for env, (_, label) in zip(envs, specs)]
+        frames.append(
+            compose(
+                "Action spaces: same task, three interfaces",
+                "identical start, same PD intent",
+                panels,
+                cols=3,
+                footer="discrete modes quantize each PD dimension to {-1, 0, +1}",
+            )
+        )
+        for i, env in enumerate(envs):
+            pd = _pd_actions(env)
+            if i == 0:
+                actions = pd
+            else:
+                # n=3 symbols: 0 = stay, 1 = -u_range, 2 = +u_range
+                symbols = [
+                    torch.where(a > 0.25, 2, torch.where(a < -0.25, 1, 0)) for a in pd
+                ]
+                if i == 1:  # flat index over the two dimensions
+                    actions = [s[:, 0] * 3 + s[:, 1] for s in symbols]
+                else:
+                    actions = symbols
+            env.step(actions)
+    return (
+        frames,
+        100,
+        "continuous vs discrete vs multi-discrete PD to goals, same start",
+    )
+
+
+def build_differentiability():
+    size, zoom = (235, 235), 1.15
+    # Optimise a constant force exactly as the tutorial does, keeping
+    # the force at a few iterations to replay as panels.
+    env = vmas.make_env("navigation", num_envs=1, seed=0, n_agents=1, grad_enabled=True)
+    force = torch.zeros(1, 2, requires_grad=True)
+    optimizer = torch.optim.Adam([force], lr=0.1)
+    keep = [0, 2, 5, 10, 20, 59]
+    forces, losses = {}, {}
+    for iteration in range(60):
+        if iteration in keep:
+            forces[iteration] = torch.tanh(force).detach().clone()
+        env.reset(seed=0)
+        for _ in range(50):
+            obs, _, _, _ = env.step([torch.tanh(force)])
+        loss = (obs[0][:, 4:6] ** 2).sum()
+        if iteration in keep:
+            losses[iteration] = loss.item()
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    assert losses[59] < 0.05 and losses[59] < losses[0]
+    envs = []
+    for iteration in keep:
+        panel_env = configure(
+            vmas.make_env("navigation", num_envs=1, seed=0, n_agents=1), size, zoom
+        )
+        declutter(panel_env)
+        panel_env.reset(seed=0)
+        envs.append(panel_env)
+    frames, trails = [], [[] for _ in keep]
+    for _ in range(50):
+        panels = []
+        for i, (iteration, panel_env) in enumerate(zip(keep, envs)):
+            trails[i].append(pos_of(panel_env.world.agents[0]))
+            image = render(panel_env)
+            draw_trail(image, trails[i], size, zoom)
+            panels.append(
+                Panel(
+                    image,
+                    (
+                        f"iteration {iteration}",
+                        f"squared goal distance {losses[iteration]:.3f}",
+                    ),
+                )
+            )
+        frames.append(
+            compose(
+                "Differentiability: gradient descent on a force",
+                "grad_enabled=True, 50 steps",
+                panels,
+                cols=3,
+                footer="agent (light) drives to goal (dark); only the force changes",
+            )
+        )
+        for iteration, panel_env in zip(keep, envs):
+            panel_env.step([forces[iteration]])
+    return (
+        frames,
+        100,
+        "constant force optimised by backprop; panels replay iterations "
+        "0/2/5/10/20/59 reaching the goal",
+    )
+
+
 # ---------------------------------------------------------------------------
 # Registry / entry point
 # ---------------------------------------------------------------------------
@@ -1374,6 +1624,12 @@ GIF_BUILDERS: dict = {
     "vectorization": ("environment/vectorization.gif", build_vectorization),
     "communication": ("environment/communication.gif", build_communication),
     "scripted_agents": ("scenario/scripted_agents.gif", build_scripted_agents),
+    "seeding": ("environment/seeding.gif", build_seeding),
+    "spaces": ("environment/spaces.gif", build_spaces),
+    "differentiability": (
+        "environment/differentiability.gif",
+        build_differentiability,
+    ),
 }
 
 

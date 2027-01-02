@@ -122,4 +122,4 @@ print(f"line height after 30 idle steps: {env.scenario.line.state.pos[:, 1].toli
 #    :alt: No gravity vs world gravity vs per-entity gravity
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/gravity.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/simulator/gravity.gif"

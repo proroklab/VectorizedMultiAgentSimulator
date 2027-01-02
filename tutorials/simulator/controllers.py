@@ -186,4 +186,4 @@ print("integral action is what cancels the steady-state drag error")
 #    :alt: Velocity controller tracking vs force coasting
 #    :width: 100%
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/controllers.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/simulator/controllers.gif"

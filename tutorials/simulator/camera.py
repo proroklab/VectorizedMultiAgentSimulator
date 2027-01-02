@@ -132,4 +132,4 @@ print("first three channels are the same colours as before")
 # limitation: non-collidable entities (such as goals) are invisible
 # to ray casting, so filter them out with ``entity_filter`` as above.
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/camera.png"
+# sphinx_gallery_thumbnail_path = "../../tutorials/simulator/camera.gif"

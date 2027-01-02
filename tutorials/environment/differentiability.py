@@ -84,4 +84,9 @@ obs, rewards, dones, infos = plain_env.step(actions)
 print(f"obs requires_grad without grad_enabled: {obs[0].requires_grad}")
 assert not obs[0].requires_grad
 
-# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/differentiability.png"
+######################################################################
+# .. image:: ../../../../../tutorials/environment/differentiability.gif
+#    :alt: Gradient descent on a constant force, iteration by iteration
+#    :width: 100%
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/environment/differentiability.gif"
