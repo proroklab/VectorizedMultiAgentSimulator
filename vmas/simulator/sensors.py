@@ -53,6 +53,7 @@ class Lidar(Sensor):
         n_rays: int = 8,
         max_range: float = 1.0,
         entity_filter: Callable[[vmas.simulator.core.Entity], bool] = lambda _: True,
+        include_non_collidable: bool = False,
         render_color: Union[Color, Tuple[float, float, float]] = Color.GRAY,
         alpha: float = 1.0,
         render: bool = True,
@@ -72,6 +73,7 @@ class Lidar(Sensor):
         self._last_measurement = None
         self._render = render
         self._entity_filter = entity_filter
+        self._include_non_collidable = include_non_collidable
         self._render_color = render_color
         self._alpha = alpha
 
@@ -108,6 +110,7 @@ class Lidar(Sensor):
                         angle + self.agent.state.rot.squeeze(-1),
                         max_range=self._max_range,
                         entity_filter=self.entity_filter,
+                        include_non_collidable=self._include_non_collidable,
                     )
                 )
             measurement = torch.stack(dists, dim=1)
@@ -118,6 +121,7 @@ class Lidar(Sensor):
                 self._angles + self.agent.state.rot,
                 max_range=self._max_range,
                 entity_filter=self.entity_filter,
+                include_non_collidable=self._include_non_collidable,
             )
         self._last_measurement = measurement
         return measurement
@@ -168,8 +172,8 @@ class Camera1D(Sensor):
     The ``n_rays`` rays are spread evenly over ``fov`` and centered on the agent's heading,
     so with an odd ``n_rays`` the middle ray points where the agent is facing.
     Rays are ordered counter-clockwise, like the :class:`Lidar`'s, so the first ray is on the agent's right.
-    Like the :class:`Lidar`, the camera only sees entities that collide with the agent: in a world with
-    non-collidable entities, exclude them with ``entity_filter``, e.g. ``lambda e: e.collides(agent)``.
+    Like the :class:`Lidar`, the camera only sees entities that collide with the agent, unless
+    ``include_non_collidable`` is set (e.g. to see goals).
 
     Args:
         world (World): the world the sensor is in
@@ -177,6 +181,7 @@ class Camera1D(Sensor):
         n_rays (int): the number of rays (pixels)
         max_range (float): rays that hit nothing within this distance see ``background_color``
         entity_filter (Callable[[Entity], bool]): only entities for which this returns ``True`` are seen
+        include_non_collidable (bool): if ``True``, also see entities that do not collide with the agent
         background_color (Union[Color, Tuple[float, float, float]]): the color seen by rays that hit nothing
         return_distance (bool): if ``True``, :meth:`measure` also returns the distance traveled by each ray
         alpha (float): the alpha of the rendered rays
@@ -191,6 +196,7 @@ class Camera1D(Sensor):
         n_rays: int = 15,
         max_range: float = 1.0,
         entity_filter: Callable[[vmas.simulator.core.Entity], bool] = lambda _: True,
+        include_non_collidable: bool = False,
         background_color: Union[Color, Tuple[float, float, float]] = (1.0, 1.0, 1.0),
         return_distance: bool = False,
         alpha: float = 1.0,
@@ -204,6 +210,7 @@ class Camera1D(Sensor):
         self._angles = angles.repeat(self._world.batch_dim, 1)
         self._max_range = max_range
         self._entity_filter = entity_filter
+        self._include_non_collidable = include_non_collidable
         self._background_color = background_color
         self._return_distance = return_distance
         self._alpha = alpha
@@ -245,6 +252,7 @@ class Camera1D(Sensor):
             self._angles + self.agent.state.rot,
             max_range=self._max_range,
             entity_filter=self.entity_filter,
+            include_non_collidable=self._include_non_collidable,
             return_entity_index=True,
         )
         entities = self._world.entities

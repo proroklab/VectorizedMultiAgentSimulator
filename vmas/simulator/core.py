@@ -1631,6 +1631,7 @@ class World(TorchVectorizedObject):
         angles: Tensor,
         max_range: float,
         entity_filter: Callable[[Entity], bool] = lambda _: False,
+        include_non_collidable: bool = False,
     ):
         pos = entity.state.pos
 
@@ -1644,9 +1645,10 @@ class World(TorchVectorizedObject):
         for e in self.entities:
             if entity is e or not entity_filter(e):
                 continue
-            assert e.collides(entity) and entity.collides(
-                e
-            ), "Rays are only casted among collidables"
+            if not include_non_collidable and not (
+                e.collides(entity) and entity.collides(e)
+            ):
+                continue
             if isinstance(e.shape, Box):
                 d = self._cast_ray_to_box(e, pos, angles, max_range)
             elif isinstance(e.shape, Sphere):
@@ -1665,6 +1667,7 @@ class World(TorchVectorizedObject):
         angles: Tensor,
         max_range: float,
         entity_filter: Callable[[Entity], bool] = lambda _: False,
+        include_non_collidable: bool = False,
         return_entity_index: bool = False,
     ):
         """Casts rays from ``entity`` and returns the distance to the closest entity hit by each ray.
@@ -1674,6 +1677,7 @@ class World(TorchVectorizedObject):
             angles (Tensor): the ray angles in the world frame, of shape ``(batch_dim, n_rays)``
             max_range (float): the distance returned when a ray hits nothing
             entity_filter (Callable[[Entity], bool]): only entities for which this returns ``True`` are hit
+            include_non_collidable (bool): if ``True``, also hit entities that do not collide with ``entity``
             return_entity_index (bool): if ``True``, also return which entity each ray hit
 
         Returns:
@@ -1694,9 +1698,10 @@ class World(TorchVectorizedObject):
         for e in self.entities:
             if entity is e or not entity_filter(e):
                 continue
-            assert e.collides(entity) and entity.collides(
-                e
-            ), "Rays are only casted among collidables"
+            if not include_non_collidable and not (
+                e.collides(entity) and entity.collides(e)
+            ):
+                continue
             if isinstance(e.shape, Box):
                 boxes.append(e)
             elif isinstance(e.shape, Sphere):
