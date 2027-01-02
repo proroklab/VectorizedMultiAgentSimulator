@@ -31,7 +31,16 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "patch",
+    "sphinx_gallery.gen_gallery",
 ]
+
+sphinx_gallery_conf = {
+    "examples_dirs": ["../../tutorials/environment", "../../tutorials/scenario", "../../tutorials/simulator"],
+    "gallery_dirs": ["generated/tutorials/environment", "generated/tutorials/scenario", "generated/tutorials/simulator"],
+    "doc_module": ("vmas",),
+    "filename_pattern": ".*",
+    "plot_gallery": False,
+}
 
 add_module_names = False
 autodoc_member_order = "bysource"

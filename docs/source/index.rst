@@ -48,6 +48,14 @@ Forthcoming doc sections:
 
 .. toctree::
    :maxdepth: 1
+   :caption: Tutorials
+
+   generated/tutorials/environment/index
+   generated/tutorials/scenario/index
+   generated/tutorials/simulator/index
+
+.. toctree::
+   :maxdepth: 1
    :caption: Concepts
 
 
