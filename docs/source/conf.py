@@ -63,6 +63,7 @@ html_theme_options = {"logo_only": False, "navigation_depth": 2}
 # html_favicon = ('')
 html_css_files = [
     "css/mytheme.css",
+    "css/vmas.css",
 ]
 
 # -- Options for EPUB output

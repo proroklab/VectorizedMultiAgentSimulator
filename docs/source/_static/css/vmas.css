@@ -1,0 +1,11 @@
+/* VMAS overrides on top of the BenchMARL theme */
+.wy-nav-top { background: #343131 !important; }
+.wy-nav-top a { display: inline !important; color: #fff !important; }
+footer, footer a { color: #595959 !important; }
+.rst-content h2 { font-weight: 600; margin-top: 1.6em; }
+.rst-content a { color: #1f6fa8; }
+.rst-content p a, .rst-content li a { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 600px) {
+  .wy-nav-content { padding: 1rem; }
+  .rst-content h1 { font-size: 30px; }
+}
