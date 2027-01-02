@@ -3,6 +3,7 @@
 #  This source code is licensed under the license found in the
 #  LICENSE file in the root directory of this source tree.
 
+import pytest
 import torch
 
 from vmas import make_env
@@ -67,20 +68,40 @@ class TestPassage:
                         agent_switched[:, env_index] = False
                         self.env.reset_at(env_index)
 
-    def test_shared_reward_keeps_collisions_individual(self):
-        self.setup_env(n_passages=1, shared_reward=True, n_envs=2)
+    @pytest.mark.parametrize("pair", [(0, 1), (3, 4), (0, 4)])
+    @pytest.mark.parametrize("shared_reward", [True, False])
+    def test_collision_rewards(self, pair, shared_reward):
+        self.setup_env(n_passages=1, shared_reward=shared_reward, n_envs=3)
         self.env.reset()
+        scenario = self.env.scenario
         agents = self.env.agents
-        # Agents 0 and 1 touch in the first env, all the others are apart
+        n_agents = len(agents)
+
+        # All agents are apart, then the pair touches in env 0 and the second
+        # agent of the pair also touches a passage wall in env 1
         for i, agent in enumerate(agents):
             agent.set_pos(torch.tensor([-0.8 + 0.3 * i, -0.8]), batch_index=None)
-        agents[1].set_pos(agents[0].state.pos[0] + 0.01, batch_index=0)
+        agents[pair[1]].set_pos(agents[pair[0]].state.pos[0] + 0.01, batch_index=0)
+        wall = [w for w in self.env.world.landmarks[n_agents:] if w.collide][-1]
+        agents[pair[1]].set_pos(wall.state.pos[1], batch_index=1)
 
-        rews = torch.stack([self.env.scenario.reward(a).clone() for a in agents])
-        shared_rew = rews[-1]
+        penalties = torch.zeros(n_agents, 3)
+        penalties[pair, 0] = -10
+        penalties[pair[1], 1] = -10
+        progress = torch.stack(
+            [
+                a.global_shaping
+                - torch.linalg.vector_norm(a.state.pos - a.goal.state.pos, dim=1)
+                * scenario.shaping_factor
+                for a in agents
+            ]
+        )
 
-        expected = shared_rew.expand(len(agents), -1).clone()
-        expected[:2, 0] -= 10
+        rews = torch.stack([scenario.reward(a).clone() for a in agents])
+
+        if shared_reward:
+            # Every agent gets the same team reward, whatever its place in the order
+            expected = (progress.sum(0) + penalties.sum(0)).expand(n_agents, -1)
+        else:
+            expected = progress + penalties
         torch.testing.assert_close(rews, expected)
-        # Without a collision the whole reward is the progress towards the goals
-        torch.testing.assert_close(shared_rew, self.env.scenario.rew)
