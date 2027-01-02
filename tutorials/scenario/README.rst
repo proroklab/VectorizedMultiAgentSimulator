@@ -21,3 +21,5 @@ You define the task itself: agents, goals, observations, rewards. Prerequisite: 
      - your scenario needs custom mechanics
 
 - **Implementing a scenario** — a complete custom scenario, end to end.
+- **Scripted agents and heuristic policies** — non-learning actors
+  driven by an action script, and hand-written baselines.

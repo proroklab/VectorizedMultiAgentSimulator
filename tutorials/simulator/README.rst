@@ -24,6 +24,8 @@ The physics building blocks you compose inside a scenario:
 
 - **Dynamics models** — how actions move an agent (holonomic, unicycle,
   bicycle, drone, ...).
+- **Velocity controllers** — PID control so actions are desired
+  velocities instead of forces.
 - **Sensors** — lidar range measurements and how to add them.
 - **Joints** — rigidly connecting entities with rods.
 - **Gravity** — side-view scenarios where things fall.

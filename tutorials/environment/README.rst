@@ -24,6 +24,8 @@ How you interact with a VMAS environment from the outside:
 
 - **Vectorization and partial resets** — many parallel worlds in one
   batched tensor, and resetting a single env.
+- **Seeding and reproducibility** — VMAS's own random stream, separate
+  from the global torch RNG, and how to pin a reset.
 - **Observation and action spaces** — continuous vs discrete vs
   multi-discrete actions, and what your policy must output.
 - **Communication actions** — agents exchanging learned messages.

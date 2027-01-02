@@ -35,8 +35,9 @@ extensions = [
 ]
 
 
-_TUTORIAL_ORDER = ["vectorization", "spaces", "communication_actions", "differentiability",
-                   "implementing_a_scenario", "dynamics", "sensors", "joints", "gravity"]
+_TUTORIAL_ORDER = ["vectorization", "seeding", "spaces", "communication_actions", "differentiability",
+                   "implementing_a_scenario", "scripted_agents",
+                   "dynamics", "controllers", "sensors", "joints", "gravity"]
 
 from sphinx_gallery.sorting import ExplicitOrder
 
