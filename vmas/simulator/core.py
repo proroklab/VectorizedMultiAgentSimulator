@@ -1268,13 +1268,8 @@ class World(TorchVectorizedObject):
         tmin, _ = torch.max(torch.stack([tmin, tymin], dim=-1), dim=-1)
         tmax, _ = torch.min(torch.stack([tmax, tymax], dim=-1), dim=-1)
 
-        intersect_aabb = tmin.unsqueeze(1) * ray_dir_aabb + pos_aabb
-        intersect_world = (
-            TorchUtils.rotate_vector(intersect_aabb, box.state.rot) + box.state.pos
-        )
-
-        collision = (tmax >= tmin) & (tmin > 0.0)
-        dist = torch.linalg.norm(ray_origin - intersect_world, dim=1)
+        collision = (tmax >= tmin) & (tmax > 0.0)
+        dist = tmin.clamp(min=0.0)
         dist[~collision] = max_range
         return dist
 
@@ -1358,16 +1353,9 @@ class World(TorchVectorizedObject):
         tmin, _ = torch.max(torch.stack([tmin, tymin], dim=-1), dim=-1)
         tmax, _ = torch.min(torch.stack([tmax, tymax], dim=-1), dim=-1)
 
-        # Compute intersect_aabb and intersect_world
-        intersect_aabb = tmin.unsqueeze(-1) * ray_dir_aabb + pos_aabb
-        intersect_world = (
-            TorchUtils.rotate_vector(intersect_aabb, box_rot_expanded)
-            + box_pos_expanded
-        )
-
-        # Calculate collision and distances
-        collision = (tmax >= tmin) & (tmin > 0.0)
-        dist = torch.linalg.norm(ray_origin - intersect_world, dim=-1)
+        # Calculate collision and distances (origin inside the box hits at 0)
+        collision = (tmax >= tmin) & (tmax > 0.0)
+        dist = tmin.clamp(min=0.0)
         dist[~collision] = max_range
         return dist
 
@@ -1406,8 +1394,9 @@ class World(TorchVectorizedObject):
         # Dot product of u and u1
         u_dot_ray = (u * ray_dir_world).sum(-1)
         sphere_is_in_front = u_dot_ray > 0.0
-        dist = torch.linalg.vector_norm(u1, dim=1) - m
-        dist[~(ray_intersects & sphere_is_in_front)] = max_range
+        origin_inside = torch.linalg.vector_norm(u, dim=1) < sphere.shape.radius
+        dist = (torch.linalg.vector_norm(u1, dim=1) - m).clamp(min=0.0)
+        dist[~(ray_intersects & (sphere_is_in_front | origin_inside))] = max_range
 
         return dist
 
@@ -1484,8 +1473,9 @@ class World(TorchVectorizedObject):
         # Dot product of u and u1
         u_dot_ray = (u * ray_dir_world).sum(-1)
         sphere_is_in_front = u_dot_ray > 0.0
-        dist = torch.linalg.vector_norm(u1, dim=-1) - m
-        dist[~(ray_intersects & sphere_is_in_front)] = max_range
+        origin_inside = torch.linalg.vector_norm(u, dim=-1) < sphere_radius_expanded
+        dist = (torch.linalg.vector_norm(u1, dim=-1) - m).clamp(min=0.0)
+        dist[~(ray_intersects & (sphere_is_in_front | origin_inside))] = max_range
 
         return dist
 
@@ -1631,6 +1621,7 @@ class World(TorchVectorizedObject):
         angles: Tensor,
         max_range: float,
         entity_filter: Callable[[Entity], bool] = lambda _: False,
+        include_non_collidable: bool = False,
     ):
         pos = entity.state.pos
 
@@ -1644,9 +1635,10 @@ class World(TorchVectorizedObject):
         for e in self.entities:
             if entity is e or not entity_filter(e):
                 continue
-            assert e.collides(entity) and entity.collides(
-                e
-            ), "Rays are only casted among collidables"
+            if not include_non_collidable and not (
+                e.collides(entity) and entity.collides(e)
+            ):
+                continue
             if isinstance(e.shape, Box):
                 d = self._cast_ray_to_box(e, pos, angles, max_range)
             elif isinstance(e.shape, Sphere):
@@ -1665,6 +1657,7 @@ class World(TorchVectorizedObject):
         angles: Tensor,
         max_range: float,
         entity_filter: Callable[[Entity], bool] = lambda _: False,
+        include_non_collidable: bool = False,
         return_entity_index: bool = False,
     ):
         """Casts rays from ``entity`` and returns the distance to the closest entity hit by each ray.
@@ -1674,6 +1667,7 @@ class World(TorchVectorizedObject):
             angles (Tensor): the ray angles in the world frame, of shape ``(batch_dim, n_rays)``
             max_range (float): the distance returned when a ray hits nothing
             entity_filter (Callable[[Entity], bool]): only entities for which this returns ``True`` are hit
+            include_non_collidable (bool): if ``True``, also hit entities that do not collide with ``entity``
             return_entity_index (bool): if ``True``, also return which entity each ray hit
 
         Returns:
@@ -1694,9 +1688,10 @@ class World(TorchVectorizedObject):
         for e in self.entities:
             if entity is e or not entity_filter(e):
                 continue
-            assert e.collides(entity) and entity.collides(
-                e
-            ), "Rays are only casted among collidables"
+            if not include_non_collidable and not (
+                e.collides(entity) and entity.collides(e)
+            ):
+                continue
             if isinstance(e.shape, Box):
                 boxes.append(e)
             elif isinstance(e.shape, Sphere):
