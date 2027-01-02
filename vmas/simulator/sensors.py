@@ -160,3 +160,140 @@ class Lidar(Sensor):
                 geoms.append(ray)
                 geoms.append(ray_circ)
         return geoms
+
+
+class Camera1D(Sensor):
+    """A 1D camera: a row of rays that see the color of the first entity they hit.
+
+    The ``n_rays`` rays are spread evenly over ``fov`` and centered on the agent's heading,
+    so with an odd ``n_rays`` the middle ray points where the agent is facing.
+    Rays are ordered counter-clockwise, like the :class:`Lidar`'s, so the first ray is on the agent's right.
+    Like the :class:`Lidar`, the camera only sees entities that collide with the agent: in a world with
+    non-collidable entities, exclude them with ``entity_filter``, e.g. ``lambda e: e.collides(agent)``.
+
+    Args:
+        world (World): the world the sensor is in
+        fov (float): the field of view, in radians
+        n_rays (int): the number of rays (pixels)
+        max_range (float): rays that hit nothing within this distance see ``background_color``
+        entity_filter (Callable[[Entity], bool]): only entities for which this returns ``True`` are seen
+        background_color (Union[Color, Tuple[float, float, float]]): the color seen by rays that hit nothing
+        return_distance (bool): if ``True``, :meth:`measure` also returns the distance traveled by each ray
+        alpha (float): the alpha of the rendered rays
+        render (bool): whether to render the rays
+
+    """
+
+    def __init__(
+        self,
+        world: vmas.simulator.core.World,
+        fov: float = torch.pi / 2,
+        n_rays: int = 15,
+        max_range: float = 1.0,
+        entity_filter: Callable[[vmas.simulator.core.Entity], bool] = lambda _: True,
+        background_color: Union[Color, Tuple[float, float, float]] = (1.0, 1.0, 1.0),
+        return_distance: bool = False,
+        alpha: float = 1.0,
+        render: bool = True,
+    ):
+        super().__init__(world)
+        # The center of each of n_rays equal slices of the field of view
+        angles = fov * (
+            (torch.arange(n_rays, device=self._world.device) + 0.5) / n_rays - 0.5
+        )
+        self._angles = angles.repeat(self._world.batch_dim, 1)
+        self._max_range = max_range
+        self._entity_filter = entity_filter
+        self._background_color = background_color
+        self._return_distance = return_distance
+        self._alpha = alpha
+        self._render = render
+        self._last_colors = None
+        self._last_dists = None
+
+    def to(self, device: torch.device):
+        self._angles = self._angles.to(device)
+
+    @property
+    def entity_filter(self):
+        return self._entity_filter
+
+    @entity_filter.setter
+    def entity_filter(
+        self, entity_filter: Callable[[vmas.simulator.core.Entity], bool]
+    ):
+        self._entity_filter = entity_filter
+
+    @property
+    def background_color(self):
+        if isinstance(self._background_color, Color):
+            return self._background_color.value
+        return self._background_color
+
+    @property
+    def alpha(self):
+        return self._alpha
+
+    def measure(self):
+        """Returns the color seen by each ray, of shape ``(batch_dim, n_rays, 3)``.
+
+        If ``return_distance``, the distance traveled by each ray is appended,
+        giving shape ``(batch_dim, n_rays, 4)``.
+        """
+        dists, entity_index = self._world.cast_rays(
+            self.agent,
+            self._angles + self.agent.state.rot,
+            max_range=self._max_range,
+            entity_filter=self.entity_filter,
+            return_entity_index=True,
+        )
+        entities = self._world.entities
+        pos = self.agent.state.pos
+        # Colors of all entities, then the background, of shape (batch_dim, n_entities + 1, 3)
+        palette = torch.stack(
+            [
+                torch.as_tensor(color, dtype=pos.dtype, device=pos.device).expand(
+                    self._world.batch_dim, 3
+                )
+                for color in [e.color for e in entities] + [self.background_color]
+            ],
+            dim=1,
+        )
+        entity_index = torch.where(
+            entity_index < 0, len(entities), entity_index
+        ).unsqueeze(-1)
+        colors = torch.gather(palette, 1, entity_index.expand(-1, -1, 3))
+
+        self._last_colors = colors
+        self._last_dists = dists
+        if self._return_distance:
+            return torch.cat([colors, dists.unsqueeze(-1)], dim=-1)
+        return colors
+
+    def set_render(self, render: bool):
+        self._render = render
+
+    def render(self, env_index: int = 0) -> "List[Geom]":
+        if not self._render or self._last_colors is None:
+            return []
+        from vmas.simulator import rendering
+
+        geoms: List[rendering.Geom] = []
+        for angle, dist, color in zip(
+            self._angles.unbind(1),
+            self._last_dists.unbind(1),
+            self._last_colors.unbind(1),
+        ):
+            if dist[env_index] >= self._max_range:
+                # Rays that hit nothing see the background
+                continue
+            ray = rendering.Line((0, 0), (dist[env_index], 0), width=2)
+            xform = rendering.Transform()
+            xform.set_translation(*self.agent.state.pos[env_index])
+            xform.set_rotation(
+                angle[env_index] + self.agent.state.rot.squeeze(-1)[env_index]
+            )
+            ray.add_attr(xform)
+            ray.set_color(*color[env_index], alpha=self.alpha)
+            geoms.append(ray)
+        return geoms
