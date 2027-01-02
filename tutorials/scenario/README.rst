@@ -1,4 +1,4 @@
 Scenario tutorials
 ==================
 
-Implementing your own scenario.
+- **Implementing a scenario** — a complete custom scenario, end to end.

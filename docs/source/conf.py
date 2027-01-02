@@ -39,7 +39,7 @@ sphinx_gallery_conf = {
     "gallery_dirs": ["generated/tutorials/environment", "generated/tutorials/scenario", "generated/tutorials/simulator"],
     "doc_module": ("vmas",),
     "filename_pattern": ".*",
-    "plot_gallery": False,
+    "plot_gallery": True,
 }
 
 add_module_names = False
