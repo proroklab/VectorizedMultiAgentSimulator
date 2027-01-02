@@ -138,7 +138,7 @@ class Scenario(BaseScenario):
                 * self.dist_shaping_factor
             )
         else:
-            self.pos_shaping = (
+            self.pos_shaping[env_index] = (
                 torch.linalg.vector_norm(
                     self.ball.state.pos[env_index]
                     - self.get_closest_point_circle(self.ball.state.pos)[env_index]
@@ -166,35 +166,42 @@ class Scenario(BaseScenario):
             )
 
     def reward(self, agent: Agent):
-        pos_shaping = (
-            torch.linalg.vector_norm(
-                self.ball.state.pos
-                - self.get_closest_point_circle(self.ball.state.pos),
-                dim=1,
+        is_first = agent == self.world.agents[0]
+
+        if is_first:
+            pos_shaping = (
+                torch.linalg.vector_norm(
+                    self.ball.state.pos
+                    - self.get_closest_point_circle(self.ball.state.pos),
+                    dim=1,
+                )
+                ** 0.5
+                * self.pos_shaping_factor
             )
-            ** 0.5
-            * self.pos_shaping_factor
-        )
-        self.pos_rew = self.pos_shaping - pos_shaping
-        self.pos_shaping = pos_shaping
+            self.pos_rew = self.pos_shaping - pos_shaping
+            self.pos_shaping = pos_shaping
 
-        speed = torch.linalg.vector_norm(self.ball.state.vel, dim=1)
-        speed_shaping = (self.desired_speed - speed).abs() * self.speed_shaping_factor
-        self.speed_rew = self.speed_shaping - speed_shaping
-        self.speed_shaping = speed_shaping
+            speed = torch.linalg.vector_norm(self.ball.state.vel, dim=1)
+            speed_shaping = (
+                self.desired_speed - speed
+            ).abs() * self.speed_shaping_factor
+            self.speed_rew = self.speed_shaping - speed_shaping
+            self.speed_shaping = speed_shaping
 
-        dist_shaping = (
-            torch.stack(
-                [
-                    torch.linalg.vector_norm(a.state.pos - self.ball.state.pos, dim=1)
-                    for a in self.world.agents
-                ],
-                dim=1,
-            ).sum(dim=1)
-            * self.dist_shaping_factor
-        )
-        self.dist_rew = self.dist_shaping - dist_shaping
-        self.dist_shaping = dist_shaping
+            dist_shaping = (
+                torch.stack(
+                    [
+                        torch.linalg.vector_norm(
+                            a.state.pos - self.ball.state.pos, dim=1
+                        )
+                        for a in self.world.agents
+                    ],
+                    dim=1,
+                ).sum(dim=1)
+                * self.dist_shaping_factor
+            )
+            self.dist_rew = self.dist_shaping - dist_shaping
+            self.dist_shaping = dist_shaping
 
         return self.pos_rew + self.speed_rew + self.dist_rew
 

@@ -237,6 +237,8 @@ class Scenario(BaseScenario):
                     agent_shaping = dist_to_goal * self.shaping_factor
                     self.rew += a.global_shaping - agent_shaping
                     a.global_shaping = agent_shaping
+                    # Collisions are team penalties, so every agent gets the same reward
+                    self.rew += self.collision_penalty(a)
         else:
             self.rew = torch.zeros(
                 self.world.batch_dim,
@@ -249,16 +251,24 @@ class Scenario(BaseScenario):
             agent_shaping = dist_to_goal * self.shaping_factor
             self.rew += agent.global_shaping - agent_shaping
             agent.global_shaping = agent_shaping
+            self.rew += self.collision_penalty(agent)
 
+        return self.rew
+
+    def collision_penalty(self, agent: Agent):
+        penalty = torch.zeros(
+            self.world.batch_dim,
+            device=self.world.device,
+            dtype=torch.float32,
+        )
         if agent.collide:
             for a in self.world.agents:
                 if a != agent:
-                    self.rew[self.world.is_overlapping(a, agent)] -= 10
+                    penalty[self.world.is_overlapping(a, agent)] -= 10
             for landmark in self.world.landmarks[self.n_agents :]:
                 if landmark.collide:
-                    self.rew[self.world.is_overlapping(agent, landmark)] -= 10
-
-        return self.rew
+                    penalty[self.world.is_overlapping(agent, landmark)] -= 10
+        return penalty
 
     def observation(self, agent: Agent):
         # get positions of all entities in this agent's reference frame
