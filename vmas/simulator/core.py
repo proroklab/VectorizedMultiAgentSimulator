@@ -1268,13 +1268,8 @@ class World(TorchVectorizedObject):
         tmin, _ = torch.max(torch.stack([tmin, tymin], dim=-1), dim=-1)
         tmax, _ = torch.min(torch.stack([tmax, tymax], dim=-1), dim=-1)
 
-        intersect_aabb = tmin.unsqueeze(1) * ray_dir_aabb + pos_aabb
-        intersect_world = (
-            TorchUtils.rotate_vector(intersect_aabb, box.state.rot) + box.state.pos
-        )
-
-        collision = (tmax >= tmin) & (tmin > 0.0)
-        dist = torch.linalg.norm(ray_origin - intersect_world, dim=1)
+        collision = (tmax >= tmin) & (tmax > 0.0)
+        dist = tmin.clamp(min=0.0)
         dist[~collision] = max_range
         return dist
 
@@ -1358,16 +1353,9 @@ class World(TorchVectorizedObject):
         tmin, _ = torch.max(torch.stack([tmin, tymin], dim=-1), dim=-1)
         tmax, _ = torch.min(torch.stack([tmax, tymax], dim=-1), dim=-1)
 
-        # Compute intersect_aabb and intersect_world
-        intersect_aabb = tmin.unsqueeze(-1) * ray_dir_aabb + pos_aabb
-        intersect_world = (
-            TorchUtils.rotate_vector(intersect_aabb, box_rot_expanded)
-            + box_pos_expanded
-        )
-
-        # Calculate collision and distances
-        collision = (tmax >= tmin) & (tmin > 0.0)
-        dist = torch.linalg.norm(ray_origin - intersect_world, dim=-1)
+        # Calculate collision and distances (origin inside the box hits at 0)
+        collision = (tmax >= tmin) & (tmax > 0.0)
+        dist = tmin.clamp(min=0.0)
         dist[~collision] = max_range
         return dist
 
@@ -1406,8 +1394,9 @@ class World(TorchVectorizedObject):
         # Dot product of u and u1
         u_dot_ray = (u * ray_dir_world).sum(-1)
         sphere_is_in_front = u_dot_ray > 0.0
-        dist = torch.linalg.vector_norm(u1, dim=1) - m
-        dist[~(ray_intersects & sphere_is_in_front)] = max_range
+        origin_inside = torch.linalg.vector_norm(u, dim=1) < sphere.shape.radius
+        dist = (torch.linalg.vector_norm(u1, dim=1) - m).clamp(min=0.0)
+        dist[~(ray_intersects & (sphere_is_in_front | origin_inside))] = max_range
 
         return dist
 
@@ -1484,8 +1473,9 @@ class World(TorchVectorizedObject):
         # Dot product of u and u1
         u_dot_ray = (u * ray_dir_world).sum(-1)
         sphere_is_in_front = u_dot_ray > 0.0
-        dist = torch.linalg.vector_norm(u1, dim=-1) - m
-        dist[~(ray_intersects & sphere_is_in_front)] = max_range
+        origin_inside = torch.linalg.vector_norm(u, dim=-1) < sphere_radius_expanded
+        dist = (torch.linalg.vector_norm(u1, dim=-1) - m).clamp(min=0.0)
+        dist[~(ray_intersects & (sphere_is_in_front | origin_inside))] = max_range
 
         return dist
 

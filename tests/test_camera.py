@@ -137,3 +137,66 @@ def test_sensors_include_non_collidable():
             torch.tensor(expected_dist),
             atol=1e-4,
         )
+
+
+def test_sensors_overlapping_entities():
+    from vmas.simulator.sensors import Lidar
+
+    # Agent inside a non-collidable goal: hit at distance 0 only with the flag
+    for shape in [Sphere(radius=0.1), Box(length=0.2, width=0.2)]:
+        for include, expected_color, expected_dist in [
+            (False, Color.GRAY.value, 1.0),
+            (True, Color.GREEN.value, 0.0),
+        ]:
+            world = World(1, "cpu")
+            agent = Agent("agent", rotatable=True)
+            goal = Landmark("goal", shape=shape, color=Color.GREEN, collide=False)
+            world.add_landmark(goal)
+            world.add_agent(agent)
+            world.reset(None)
+            agent.set_pos(torch.zeros(1, 2), batch_index=None)
+            goal.set_pos(torch.zeros(1, 2), batch_index=None)
+            camera = Camera1D(
+                world,
+                n_rays=1,
+                background_color=Color.GRAY,
+                include_non_collidable=include,
+            )
+            camera.agent = agent
+            assert torch.allclose(camera.measure()[:, 0], torch.tensor(expected_color))
+            lidar = Lidar(world, n_rays=1, include_non_collidable=include)
+            lidar.agent = agent
+            assert torch.allclose(lidar.measure()[:, 0], torch.tensor(expected_dist))
+            assert torch.allclose(
+                lidar.measure(vectorized=False)[:, 0], torch.tensor(expected_dist)
+            )
+
+    # Overlapping collidable and non-collidable: nearest hit wins, either order
+    for goal_x, red_x, expected_color in [
+        (0.45, 0.3, Color.RED.value),
+        (0.3, 0.45, Color.GREEN.value),
+    ]:
+        world = World(1, "cpu")
+        agent = Agent("agent", rotatable=True)
+        goal = Landmark(
+            "goal", shape=Sphere(radius=0.15), color=Color.GREEN, collide=False
+        )
+        red = Landmark("red", shape=Sphere(radius=0.15), color=Color.RED)
+        world.add_landmark(goal)
+        world.add_landmark(red)
+        world.add_agent(agent)
+        world.reset(None)
+        agent.set_pos(torch.zeros(1, 2), batch_index=None)
+        goal.set_pos(torch.tensor([[goal_x, 0.0]]), batch_index=None)
+        red.set_pos(torch.tensor([[red_x, 0.0]]), batch_index=None)
+        camera = Camera1D(
+            world,
+            n_rays=1,
+            background_color=Color.GRAY,
+            include_non_collidable=True,
+            return_distance=True,
+        )
+        camera.agent = agent
+        measurement = camera.measure()[:, 0]
+        assert torch.allclose(measurement[:, :3], torch.tensor(expected_color))
+        assert torch.allclose(measurement[:, 3], torch.tensor(0.15), atol=1e-4)
