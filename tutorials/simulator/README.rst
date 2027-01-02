@@ -27,5 +27,6 @@ The physics building blocks you compose inside a scenario:
 - **Velocity controllers** — PID control so actions are desired
   velocities instead of forces.
 - **Sensors** — lidar range measurements and how to add them.
+- **1D camera** — RGB colour of the first entity each ray hits.
 - **Joints** — rigidly connecting entities with rods.
 - **Gravity** — side-view scenarios where things fall.
