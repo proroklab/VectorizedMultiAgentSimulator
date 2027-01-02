@@ -66,3 +66,21 @@ class TestPassage:
                     if done:
                         agent_switched[:, env_index] = False
                         self.env.reset_at(env_index)
+
+    def test_shared_reward_keeps_collisions_individual(self):
+        self.setup_env(n_passages=1, shared_reward=True, n_envs=2)
+        self.env.reset()
+        agents = self.env.agents
+        # Agents 0 and 1 touch in the first env, all the others are apart
+        for i, agent in enumerate(agents):
+            agent.set_pos(torch.tensor([-0.8 + 0.3 * i, -0.8]), batch_index=None)
+        agents[1].set_pos(agents[0].state.pos[0] + 0.01, batch_index=0)
+
+        rews = torch.stack([self.env.scenario.reward(a).clone() for a in agents])
+        shared_rew = rews[-1]
+
+        expected = shared_rew.expand(len(agents), -1).clone()
+        expected[:2, 0] -= 10
+        torch.testing.assert_close(rews, expected)
+        # Without a collision the whole reward is the progress towards the goals
+        torch.testing.assert_close(shared_rew, self.env.scenario.rew)

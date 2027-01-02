@@ -250,15 +250,17 @@ class Scenario(BaseScenario):
             self.rew += agent.global_shaping - agent_shaping
             agent.global_shaping = agent_shaping
 
+        # The collision penalties are individual, also when the reward is shared
+        rew = self.rew.clone()
         if agent.collide:
             for a in self.world.agents:
                 if a != agent:
-                    self.rew[self.world.is_overlapping(a, agent)] -= 10
+                    rew[self.world.is_overlapping(a, agent)] -= 10
             for landmark in self.world.landmarks[self.n_agents :]:
                 if landmark.collide:
-                    self.rew[self.world.is_overlapping(agent, landmark)] -= 10
+                    rew[self.world.is_overlapping(agent, landmark)] -= 10
 
-        return self.rew
+        return rew
 
     def observation(self, agent: Agent):
         # get positions of all entities in this agent's reference frame
