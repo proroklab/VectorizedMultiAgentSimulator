@@ -41,7 +41,12 @@ def render(name):
     frames = []
     for step in range(80):
         actions = [
-            (torch.rand((1, agent.action_size), generator=generator) * 2 - 1) * 0.7
+            (
+                torch.rand((1, env.get_agent_action_size(agent)), generator=generator)
+                * 2
+                - 1
+            )
+            * 0.7
             for agent in env.agents
         ]
         env.step(actions)
@@ -66,7 +71,12 @@ def render(name):
         tmp_path = gif_path + ".tmp.gif"
         subprocess.run(
             [
-                "ffmpeg", "-y", "-v", "error", "-i", gif_path,
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                gif_path,
                 "-vf",
                 "fps=8,scale=360:360:flags=lanczos,split[a][b];"
                 "[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer",
@@ -80,7 +90,7 @@ def render(name):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name in vmas.scenarios:
+    for name in vmas.scenarios + vmas.mpe_scenarios:
         try:
             png_size, gif_size = render(name)
             print(f"OK {name}: png {png_size} bytes, gif {gif_size} bytes")
