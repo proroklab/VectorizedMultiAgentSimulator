@@ -9,6 +9,9 @@ Policy agents are controlled by your algorithm; scripted agents follow
 fixed heuristics. Observation ``[18]`` means an 18-dimensional vector
 per agent.
 
+Jump to: `Navigation and coverage`_ · `Cooperation and transport`_ ·
+`Passages and coordination`_ · `Flocking and control`_ · `Competition`_
+
 Navigation and coverage
 -----------------------
 
@@ -17,11 +20,11 @@ Get agents to places: goals, targets, density fields, road networks.
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#navigation"><img src="../_static/scenarios/navigation.gif" alt="navigation animation" loading="lazy"><span class="scenario-name">navigation</span><span class="scenario-meta">1+ agents (default 4) · obs [18]</span></a>
-   <a class="scenario-card" href="#discovery"><img src="../_static/scenarios/discovery.gif" alt="discovery animation" loading="lazy"><span class="scenario-name">discovery</span><span class="scenario-meta">1+ agents (default 5) · obs [19]</span></a>
-   <a class="scenario-card" href="#dispersion"><img src="../_static/scenarios/dispersion.gif" alt="dispersion animation" loading="lazy"><span class="scenario-name">dispersion</span><span class="scenario-meta">1+ agents (default 4) · obs [16]</span></a>
-   <a class="scenario-card" href="#sampling"><img src="../_static/scenarios/sampling.gif" alt="sampling animation" loading="lazy"><span class="scenario-name">sampling</span><span class="scenario-meta">1+ agents (default 3) · obs [24]</span></a>
-   <a class="scenario-card" href="#road_traffic"><img src="../_static/scenarios/road_traffic.gif" alt="road_traffic animation" loading="lazy"><span class="scenario-name">road_traffic</span><span class="scenario-meta">1+ agents (default 20) · obs [32]</span></a>
+   <a class="scenario-card" href="#navigation"><img src="../_static/scenarios/navigation.gif" alt="navigation animation" loading="lazy"><span class="scenario-name">navigation</span><span class="scenario-meta">1+ agents (default 4) · obs [18] @default</span><span class="scenario-purpose">Reach your goal, avoid collisions · Easy</span></a>
+   <a class="scenario-card" href="#discovery"><img src="../_static/scenarios/discovery.gif" alt="discovery animation" loading="lazy"><span class="scenario-name">discovery</span><span class="scenario-meta">1+ agents (default 5) · obs [19] @default</span><span class="scenario-purpose">Cover all targets as a team · Medium</span></a>
+   <a class="scenario-card" href="#dispersion"><img src="../_static/scenarios/dispersion.gif" alt="dispersion animation" loading="lazy"><span class="scenario-name">dispersion</span><span class="scenario-meta">1+ agents (default 4) · obs [16] @default</span><span class="scenario-purpose">Spread out to food/goals · Easy-medium</span></a>
+   <a class="scenario-card" href="#sampling"><img src="../_static/scenarios/sampling.gif" alt="sampling animation" loading="lazy"><span class="scenario-name">sampling</span><span class="scenario-meta">1+ agents (default 3) · obs [24] @default</span><span class="scenario-purpose">Sample a hidden density field · Medium</span></a>
+   <a class="scenario-card" href="#road_traffic"><img src="../_static/scenarios/road_traffic.gif" alt="road_traffic animation" loading="lazy"><span class="scenario-name">road_traffic</span><span class="scenario-meta">1+ agents (default 20) · obs [32] @default</span><span class="scenario-purpose">Drive routes on a road map · Hard</span></a>
    </div>
 
 .. _navigation:
@@ -182,11 +185,11 @@ Move something together that no agent can move alone.
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#transport"><img src="../_static/scenarios/transport.gif" alt="transport animation" loading="lazy"><span class="scenario-name">transport</span><span class="scenario-meta">1+ agents (default 4) · obs [11]</span></a>
-   <a class="scenario-card" href="#reverse_transport"><img src="../_static/scenarios/reverse_transport.gif" alt="reverse_transport animation" loading="lazy"><span class="scenario-name">reverse_transport</span><span class="scenario-meta">1+ agents (default 4) · obs [10]</span></a>
-   <a class="scenario-card" href="#balance"><img src="../_static/scenarios/balance.gif" alt="balance animation" loading="lazy"><span class="scenario-name">balance</span><span class="scenario-meta">1+ agents (default 3) · obs [16]</span></a>
-   <a class="scenario-card" href="#passage"><img src="../_static/scenarios/passage.gif" alt="passage animation" loading="lazy"><span class="scenario-name">passage</span><span class="scenario-meta">1+ agents (default 5) · obs [8]</span></a>
-   <a class="scenario-card" href="#dropout"><img src="../_static/scenarios/dropout.gif" alt="dropout animation" loading="lazy"><span class="scenario-name">dropout</span><span class="scenario-meta">1+ agents (default 4) · obs [7]</span></a>
+   <a class="scenario-card" href="#transport"><img src="../_static/scenarios/transport.gif" alt="transport animation" loading="lazy"><span class="scenario-name">transport</span><span class="scenario-meta">1+ agents (default 4) · obs [11] @default</span><span class="scenario-purpose">Push a heavy package to goal · Medium</span></a>
+   <a class="scenario-card" href="#reverse_transport"><img src="../_static/scenarios/reverse_transport.gif" alt="reverse_transport animation" loading="lazy"><span class="scenario-name">reverse_transport</span><span class="scenario-meta">1+ agents (default 4) · obs [10] @default</span><span class="scenario-purpose">Push package from inside · Hard</span></a>
+   <a class="scenario-card" href="#balance"><img src="../_static/scenarios/balance.gif" alt="balance animation" loading="lazy"><span class="scenario-name">balance</span><span class="scenario-meta">1+ agents (default 3) · obs [16] @default</span><span class="scenario-purpose">Balance package on a line · Hard</span></a>
+   <a class="scenario-card" href="#passage"><img src="../_static/scenarios/passage.gif" alt="passage animation" loading="lazy"><span class="scenario-name">passage</span><span class="scenario-meta">5 agents · obs [8]</span><span class="scenario-purpose">Formation through a wall gap · Medium</span></a>
+   <a class="scenario-card" href="#dropout"><img src="../_static/scenarios/dropout.gif" alt="dropout animation" loading="lazy"><span class="scenario-name">dropout</span><span class="scenario-meta">1+ agents (default 4) · obs [7] @default</span><span class="scenario-purpose">Learn who should move · Medium</span></a>
    </div>
 
 .. _transport:
@@ -347,12 +350,12 @@ Tight spaces, shared corridors, and linked bodies.
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#give_way"><img src="../_static/scenarios/give_way.gif" alt="give_way animation" loading="lazy"><span class="scenario-name">give_way</span><span class="scenario-meta">2 agents · obs [4]</span></a>
-   <a class="scenario-card" href="#multi_give_way"><img src="../_static/scenarios/multi_give_way.gif" alt="multi_give_way animation" loading="lazy"><span class="scenario-name">multi_give_way</span><span class="scenario-meta">1+ agents (default 4) · obs [7]</span></a>
-   <a class="scenario-card" href="#ball_passage"><img src="../_static/scenarios/ball_passage.gif" alt="ball_passage animation" loading="lazy"><span class="scenario-name">ball_passage</span><span class="scenario-meta">2 agents · obs [10]</span></a>
-   <a class="scenario-card" href="#joint_passage"><img src="../_static/scenarios/joint_passage.gif" alt="joint_passage animation" loading="lazy"><span class="scenario-name">joint_passage</span><span class="scenario-meta">2 agents · obs [10]</span></a>
-   <a class="scenario-card" href="#joint_passage_size"><img src="../_static/scenarios/joint_passage_size.gif" alt="joint_passage_size animation" loading="lazy"><span class="scenario-name">joint_passage_size</span><span class="scenario-meta">2 agents · obs [12]</span></a>
-   <a class="scenario-card" href="#buzz_wire"><img src="../_static/scenarios/buzz_wire.gif" alt="buzz_wire animation" loading="lazy"><span class="scenario-name">buzz_wire</span><span class="scenario-meta">2 agents · obs [6]</span></a>
+   <a class="scenario-card" href="#give_way"><img src="../_static/scenarios/give_way.gif" alt="give_way animation" loading="lazy"><span class="scenario-name">give_way</span><span class="scenario-meta">2 agents · obs [4]</span><span class="scenario-purpose">Yield in a shared corridor · Medium</span></a>
+   <a class="scenario-card" href="#multi_give_way"><img src="../_static/scenarios/multi_give_way.gif" alt="multi_give_way animation" loading="lazy"><span class="scenario-name">multi_give_way</span><span class="scenario-meta">1+ agents (default 4) · obs [7] @default</span><span class="scenario-purpose">Four-way corridor negotiation · Hard</span></a>
+   <a class="scenario-card" href="#ball_passage"><img src="../_static/scenarios/ball_passage.gif" alt="ball_passage animation" loading="lazy"><span class="scenario-name">ball_passage</span><span class="scenario-meta">2 agents · obs [10]</span><span class="scenario-purpose">Push ball through passage · Medium</span></a>
+   <a class="scenario-card" href="#joint_passage"><img src="../_static/scenarios/joint_passage.gif" alt="joint_passage animation" loading="lazy"><span class="scenario-name">joint_passage</span><span class="scenario-meta">2 agents · obs [10]</span><span class="scenario-purpose">Move a jointed linkage · Hard</span></a>
+   <a class="scenario-card" href="#joint_passage_size"><img src="../_static/scenarios/joint_passage_size.gif" alt="joint_passage_size animation" loading="lazy"><span class="scenario-name">joint_passage_size</span><span class="scenario-meta">2 agents · obs [12]</span><span class="scenario-purpose">Jointed linkage, unequal agents · Hard</span></a>
+   <a class="scenario-card" href="#buzz_wire"><img src="../_static/scenarios/buzz_wire.gif" alt="buzz_wire animation" loading="lazy"><span class="scenario-name">buzz_wire</span><span class="scenario-meta">2 agents · obs [6]</span><span class="scenario-purpose">Thread corridor without touching · Hard</span></a>
    </div>
 
 .. _give_way:
@@ -543,10 +546,10 @@ Collective motion and precise dynamical control.
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#flocking"><img src="../_static/scenarios/flocking.gif" alt="flocking animation" loading="lazy"><span class="scenario-name">flocking</span><span class="scenario-meta">4 (+1 scripted) agents · obs [18]</span></a>
-   <a class="scenario-card" href="#wind_flocking"><img src="../_static/scenarios/wind_flocking.gif" alt="wind_flocking animation" loading="lazy"><span class="scenario-name">wind_flocking</span><span class="scenario-meta">2 agents · obs [4]</span></a>
-   <a class="scenario-card" href="#wheel"><img src="../_static/scenarios/wheel.gif" alt="wheel animation" loading="lazy"><span class="scenario-name">wheel</span><span class="scenario-meta">1+ agents (default 4) · obs [13]</span></a>
-   <a class="scenario-card" href="#ball_trajectory"><img src="../_static/scenarios/ball_trajectory.gif" alt="ball_trajectory animation" loading="lazy"><span class="scenario-name">ball_trajectory</span><span class="scenario-meta">2 agents · obs [8]</span></a>
+   <a class="scenario-card" href="#flocking"><img src="../_static/scenarios/flocking.gif" alt="flocking animation" loading="lazy"><span class="scenario-name">flocking</span><span class="scenario-meta">4 (+1 scripted) agents · obs [18] @default</span><span class="scenario-purpose">Flock to a moving target · Medium</span></a>
+   <a class="scenario-card" href="#wind_flocking"><img src="../_static/scenarios/wind_flocking.gif" alt="wind_flocking animation" loading="lazy"><span class="scenario-name">wind_flocking</span><span class="scenario-meta">2 agents · obs [4]</span><span class="scenario-purpose">Flock north against wind · Hard</span></a>
+   <a class="scenario-card" href="#wheel"><img src="../_static/scenarios/wheel.gif" alt="wheel animation" loading="lazy"><span class="scenario-name">wheel</span><span class="scenario-meta">1+ agents (default 4) · obs [13] @default</span><span class="scenario-purpose">Spin a line by pushing · Medium</span></a>
+   <a class="scenario-card" href="#ball_trajectory"><img src="../_static/scenarios/ball_trajectory.gif" alt="ball_trajectory animation" loading="lazy"><span class="scenario-name">ball_trajectory</span><span class="scenario-meta">2 agents · obs [8]</span><span class="scenario-purpose">Track a circular trajectory · Medium-hard</span></a>
    </div>
 
 .. _flocking:
@@ -677,7 +680,7 @@ Teams against teams.
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#football"><img src="../_static/scenarios/football.gif" alt="football animation" loading="lazy"><span class="scenario-name">football</span><span class="scenario-meta">3 (+4 scripted) agents · obs [56]</span></a>
+   <a class="scenario-card" href="#football"><img src="../_static/scenarios/football.gif" alt="football animation" loading="lazy"><span class="scenario-name">football</span><span class="scenario-meta">3 (+4 scripted) agents · obs [56] @default</span><span class="scenario-purpose">Score goals vs scripted team · Hard</span></a>
    </div>
 
 .. _football:
