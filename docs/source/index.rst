@@ -35,7 +35,7 @@ scenario shipped with VMAS.
    usage/citing
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 3
    :caption: Scenarios
 
    scenarios/gallery
