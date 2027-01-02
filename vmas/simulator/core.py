@@ -1665,7 +1665,23 @@ class World(TorchVectorizedObject):
         angles: Tensor,
         max_range: float,
         entity_filter: Callable[[Entity], bool] = lambda _: False,
+        return_entity_index: bool = False,
     ):
+        """Casts rays from ``entity`` and returns the distance to the closest entity hit by each ray.
+
+        Args:
+            entity (Entity): the entity casting the rays
+            angles (Tensor): the ray angles in the world frame, of shape ``(batch_dim, n_rays)``
+            max_range (float): the distance returned when a ray hits nothing
+            entity_filter (Callable[[Entity], bool]): only entities for which this returns ``True`` are hit
+            return_entity_index (bool): if ``True``, also return which entity each ray hit
+
+        Returns:
+            The distances, of shape ``(batch_dim, n_rays)``. If ``return_entity_index``, a tuple of the
+            distances and the index in :attr:`entities` of the entity hit by each ray (``-1`` where the
+            ray hits nothing within ``max_range``), both of shape ``(batch_dim, n_rays)``.
+
+        """
         pos = entity.state.pos
 
         # Initialize with full max_range to avoid dists being empty when all entities are filtered
@@ -1782,8 +1798,19 @@ class World(TorchVectorizedObject):
             )
             dists = torch.cat([dists, dist_lines.transpose(-1, -2)], dim=-1)
 
-        dist, _ = torch.min(dists, dim=-1)
-        return dist
+        dist, closest = torch.min(dists, dim=-1)
+        if not return_entity_index:
+            return dist
+
+        # Map the columns of dists (max_range filler, boxes, spheres, lines) to indices in self.entities
+        world_index = {id(e): i for i, e in enumerate(self.entities)}
+        column_to_entity = torch.tensor(
+            [-1] + [world_index[id(e)] for e in boxes + spheres + lines],
+            device=self.device,
+        )
+        entity_index = column_to_entity[closest]
+        entity_index[dist >= max_range] = -1
+        return dist, entity_index
 
     def get_distance_from_point(
         self, entity: Entity, test_point_pos, env_index: int = None
