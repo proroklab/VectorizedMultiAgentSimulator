@@ -198,4 +198,9 @@ assert heuristic_return > random_return
 assert heuristic_return > zero_return
 print("the hand-written heuristic beats random and zero baselines")
 
+######################################################################
+# .. image:: ../../../../../tutorials/scenario/scripted_agents.gif
+#    :alt: Scripted target with heuristic flocking agents
+#    :width: 100%
+
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/scripted_agents.png"

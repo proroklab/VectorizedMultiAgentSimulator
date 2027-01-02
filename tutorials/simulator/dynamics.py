@@ -115,4 +115,9 @@ assert diff_drive.state.rot[0, 0].abs() > 0.5  # rotated instead
 assert (diff_drive.state.pos - start[1]).norm() < 0.05  # stayed put
 print("same action: holonomic translates, diff-drive rotates")
 
+######################################################################
+# .. image:: ../../../../../tutorials/simulator/dynamics.gif
+#    :alt: Holonomic vs diff-drive under the same actions
+#    :width: 100%
+
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/dynamics.png"

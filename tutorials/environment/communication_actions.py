@@ -7,7 +7,7 @@
 Communication actions
 =====================
 
-Tutorial level: Level 1 — Using the environment. Prerequisite: quickstart.
+Tutorial level: Level 1 — Using the environment (advanced). Prerequisite: spaces tutorial.
 
 Agents can exchange learned messages: a scenario sets ``dim_c`` on the
 world, and every non-silent agent gets ``dim_c`` extra action dimensions
@@ -91,5 +91,18 @@ received = obs[1][:, -discrete_env.world.dim_c :]
 print(f"one-hot message received by listener: {received.tolist()}")
 assert torch.allclose(received.sum(dim=-1), torch.ones(2))
 print("discrete messages arrive as one-hot vectors")
+
+######################################################################
+# The listener acts on the message
+# --------------------------------
+#
+# Below, a hand-written listener decodes the one-hot message, picks the
+# landmark of that colour, and drives to it -- the loop a learned
+# policy would have to discover. The speaker only ever sends the goal
+# colour; it cannot move.
+#
+# .. image:: ../../../../../tutorials/environment/communication.gif
+#    :alt: Speaker messages the goal colour; listener drives to that landmark
+#    :width: 100%
 
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/communication_actions.png"

@@ -71,7 +71,7 @@ print("joint keeps the agents 0.5 apart")
 # Creating your own joint
 # -----------------------
 #
-# In your own scenario (see ``implementing_a_scenario``), joints are
+# In your own scenario, joints are
 # created in ``make_world`` after adding the entities:
 #
 # .. code-block:: python
@@ -92,8 +92,25 @@ print("joint keeps the agents 0.5 apart")
 #     )
 #     world.add_joint(joint)
 #
-# ``fixed_rotation_a``/``fixed_rotation_b`` (with the matching
-# ``rotate_*=False``) weld an entity to the rod at a fixed angle instead
-# of letting it pivot.
+# The flags, visually (same push in every panel below):
+#
+# .. list-table::
+#    :header-rows: 1
+#
+#    * - Setting
+#      - Effect
+#    * - ``dist=0.5, rotate_a=rotate_b=True``
+#      - hinge: rod swings, agents keep their own orientation
+#    * - ``rotate_*=False`` + ``fixed_rotation_*``
+#      - weld: assembly rotates as one rigid body
+#    * - ``dist=0, anchor=(1, 0)``
+#      - pin at the edge: agents swing like hinged doors
+#    * - ``collidable=True, width>0``
+#      - the rod itself blocks other entities (default: passes through)
+
+######################################################################
+# .. image:: ../../../../../tutorials/simulator/joints.gif
+#    :alt: Hinge, weld and pin joints under the same push
+#    :width: 100%
 
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/joints.png"

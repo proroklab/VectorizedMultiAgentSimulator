@@ -9,7 +9,7 @@
 
 Tutorial level: Level 3 — Inside the simulator. Prerequisite: the sensors tutorial.
 
-``Camera1D`` (added in #197) is a lidar that sees colours: a row of rays spread over a
+``Camera1D`` is a lidar that sees colours: a row of rays spread over a
 field of view, centred on the agent's heading, where each ray returns
 the RGB colour of the first entity it hits instead of the distance.
 With an odd number of rays the middle ray points exactly where the
@@ -23,11 +23,14 @@ over environments and rays.
 # --------------------------------
 #
 # Sensors live on the agent, so we can add a camera to an existing
-# scenario with ``add_sensor``. The ``entity_filter`` lambda decides
-# what the rays can see: navigation goals are non-collidable, and
-# ray casting only hits entities that collide with the agent, so we
-# filter to those (an opt-in flag to also see non-collidable entities
-# is planned). ``measure()`` returns ``(envs, rays, 3)`` RGB values.
+# scenario with ``add_sensor``. Note this does not change the
+# observation -- you call ``measure()`` yourself and use the result.
+# The ``entity_filter`` lambda decides what the rays can see; here we
+# keep only entities that collide with the agent (navigation goals are
+# non-collidable and ray casting cannot hit them, so they never show
+# up). ``measure()`` returns ``(envs, rays, 3)`` RGB values. The field
+# of view is centred on the agent's heading; navigation agents do not
+# rotate, so here the camera always faces +x.
 #
 
 import math
@@ -73,7 +76,7 @@ strip = colours[0].cpu().numpy()
 fig, ax = plt.subplots(figsize=(10, 1.6))
 ax.imshow(strip[None, :, :], aspect="auto")
 ax.set_xticks(range(0, 21, 2))
-ax.set_xticklabels([f"{a:.0f}°" for a in range(-60, 61, 12)])
+ax.set_xticklabels([f"{a:.0f}°" for a in range(-57, 58, 11)])
 ax.set_yticks([])
 ax.set_xlabel("ray angle relative to heading (left = agent's right)")
 ax.set_title("Camera1D output: one RGB pixel per ray")
@@ -88,7 +91,7 @@ plt.show()
 # agent sees the other agents in front of it (goals are
 # non-collidable, so they do not show up).
 #
-# .. image:: ../../../../../tutorials/simulator/camera_rollout.gif
+# .. image:: ../../../../../tutorials/simulator/camera.gif
 #    :alt: Navigation rollout with Camera1D output strip
 #    :width: 100%
 #

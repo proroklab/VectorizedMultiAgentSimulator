@@ -33,12 +33,12 @@ env = vmas.make_env("navigation", num_envs=4, seed=0, n_agents=2)
 obs = env.reset(seed=0)
 
 lidar = env.world.agents[0].sensors[0]
-print(f"sensor type: {type(lidar).__name__}, max_range: {lidar._max_range}")
+print(f"sensor type: {type(lidar).__name__}")  # configured by the scenario
 
 measurements = lidar.measure()
 print(f"measurement shape (envs, rays): {tuple(measurements.shape)}")
 print(f"env 0 readings: {[round(v, 3) for v in measurements[0].tolist()]}")
-assert (measurements <= lidar._max_range).all()
+assert (measurements <= 0.35).all()  # capped at lidar_range
 
 ######################################################################
 # Where the readings appear in the observation
@@ -53,7 +53,7 @@ assert (measurements <= lidar._max_range).all()
 n_rays = measurements.shape[-1]
 lidar_in_obs = obs[0][:, -n_rays:]
 print(f"obs size {obs[0].shape[-1]} = 6 proprioception/goal + {n_rays} lidar")
-assert torch.allclose(lidar_in_obs, lidar._max_range - measurements)
+assert torch.allclose(lidar_in_obs, 0.35 - measurements)
 print("last 12 observation entries are max_range - lidar distance")
 
 # Move the other agent close by, and the rays pointing at it shorten.
@@ -64,9 +64,9 @@ env.world.agents[1].set_pos(
 close_measurements = lidar.measure()
 print(
     "shortest ray with the other agent 0.2 away: "
-    f"{close_measurements[0].min():.3f} (max_range {lidar._max_range})"
+    f"{close_measurements[0].min():.3f} (max_range {0.35})"
 )
-assert close_measurements[0].min() < lidar._max_range
+assert close_measurements[0].min() < 0.35
 
 ######################################################################
 # Configuring the sensor through scenario kwargs
@@ -109,5 +109,10 @@ print(f"observation size now: {obs24[0].shape[-1]}")
 # and include ``agent.sensors[0].measure()`` in your ``observation``
 # method. The ``discovery`` scenario goes further and gives each agent
 # two lidars (one for targets, one for other agents).
+
+######################################################################
+# .. image:: ../../../../../tutorials/simulator/sensors.gif
+#    :alt: Lidar rays and per-ray readings as an obstacle approaches
+#    :width: 100%
 
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/sensors.png"

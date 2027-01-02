@@ -67,7 +67,7 @@ print(f"stepped with discrete actions, reward shape {tuple(rewards[0].shape)}")
 # ``continuous_actions=False``) keeps one discrete choice per action
 # dimension instead of flattening: ``MultiDiscrete([3, 3])``, with action
 # tensors of shape ``(num_envs, 2)``. This is usually the nicer interface
-# for factorized policies.
+# for policies with one output head per dimension.
 #
 
 multi_env = vmas.make_env(
@@ -97,5 +97,52 @@ print(f"stepped with multi-discrete actions, reward shape {tuple(rewards[0].shap
 assert env.observation_space == discrete_env.observation_space
 assert env.observation_space == multi_env.observation_space
 print(f"observation space in all modes: {env.observation_space}")
+
+######################################################################
+# Dictionary spaces
+# -----------------
+#
+# With ``dict_spaces=True``, observations, rewards and infos come back as
+# dictionaries keyed by agent name instead of lists, and ``step`` accepts
+# actions in the same format. Convenient when agents are heterogeneous
+# and you address them by name.
+#
+
+dict_env = vmas.make_env("navigation", num_envs=4, seed=0, n_agents=2, dict_spaces=True)
+obs = dict_env.reset(seed=0)
+print(f"dict obs keys: {list(obs)}")
+
+# get_random_actions() always returns a list; zip it with the agent
+# names to build the dictionary step() expects.
+actions = {
+    agent.name: action
+    for agent, action in zip(dict_env.agents, dict_env.get_random_actions())
+}
+obs, rewards, dones, infos = dict_env.step(actions)
+assert isinstance(obs, dict) and isinstance(rewards, dict)
+print("dict_spaces round-trip OK")
+
+######################################################################
+# Summary
+# -------
+#
+# .. list-table::
+#    :header-rows: 1
+#
+#    * - Mode
+#      - Flag
+#      - Action tensor (per agent)
+#    * - Continuous
+#      - (default)
+#      - ``(num_envs, action_dim)`` floats in ``[-u_range, u_range]``
+#    * - Discrete
+#      - ``continuous_actions=False``
+#      - ``(num_envs,)`` integer symbol
+#    * - Multi-discrete
+#      - ``multidiscrete_actions=True``
+#      - ``(num_envs, action_dim)`` integers
+#    * - Dict interface
+#      - ``dict_spaces=True``
+#      - dict keyed by agent name (any mode above)
 
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/spaces.png"

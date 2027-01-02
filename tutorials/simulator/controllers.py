@@ -181,4 +181,9 @@ assert p_only_velocity < 0.3  # plateaus: error must persist to fight drag
 assert pi_velocity > 0.38  # integral term closes the gap
 print("integral action is what cancels the steady-state drag error")
 
+######################################################################
+# .. image:: ../../../../../tutorials/simulator/controllers.gif
+#    :alt: Velocity controller tracking vs force coasting
+#    :width: 100%
+
 # sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/controllers.png"

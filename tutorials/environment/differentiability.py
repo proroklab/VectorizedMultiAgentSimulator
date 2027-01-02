@@ -11,8 +11,8 @@ Tutorial level: Level 1 — Using the environment. Prerequisite: quickstart.
 
 VMAS is implemented in PyTorch, so with ``grad_enabled=True`` gradients
 flow from observations and rewards back to the actions that caused them.
-This enables analytic policy gradients and model-based planning through
-the true dynamics instead of a learned model.
+That means you can optimise actions directly by gradient descent
+through the true dynamics, instead of learning a model first.
 """
 
 ######################################################################
@@ -43,28 +43,30 @@ print(f"gradient wrt agent 0 actions:\n{actions[0].grad}")
 assert actions[0].grad is not None and actions[0].grad.abs().sum() > 0
 
 ######################################################################
-# Backpropagating through several steps
-# -------------------------------------
+# Optimising an action by gradient descent
+# ----------------------------------------
 #
-# The graph unrolls through time: keep the first step's actions and
-# differentiate a loss computed after several steps with respect to
-# them. Here the loss is agent 0's final mean observation plus reward,
-# five steps after the actions we differentiate.
+# The payoff: choose a constant force for agent 0 that brings it close
+# to its goal after 50 steps, by differentiating through all 50 steps.
+# Navigation observations start with ``[pos (2), vel (2), goal rel. pos
+# (2), lidar (12)]``, so the goal offset is ``obs[0][:, 4:6]``.
 #
 
-env.reset(seed=0)
-first_actions = None
-for step in range(5):
-    actions = [torch.zeros(4, 2, requires_grad=True) for _ in env.agents]
-    if step == 0:
-        first_actions = actions
-    obs, rewards, dones, infos = env.step(actions)
-
-loss = obs[0].mean() + rewards[0].mean()
-grad = torch.autograd.grad(loss, first_actions[0])[0]
-print(f"gradient of step-5 loss wrt step-0 actions:\n{grad}")
-assert grad.abs().sum() > 0
-print("gradients flow through 5 simulator steps")
+env = vmas.make_env("navigation", num_envs=1, seed=0, n_agents=1, grad_enabled=True)
+force = torch.zeros(1, 2, requires_grad=True)
+optimizer = torch.optim.Adam([force], lr=0.1)
+for iteration in range(60):
+    env.reset(seed=0)
+    for _ in range(50):
+        obs, rewards, dones, infos = env.step([torch.tanh(force)])  # keep in [-1, 1]
+    loss = (obs[0][:, 4:6] ** 2).sum()
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    if iteration % 10 == 0 or iteration == 59:
+        print(f"iteration {iteration}: squared goal distance {loss.item():.4f}")
+assert loss.item() < 0.05
+print(f"optimised constant force: {torch.tanh(force).detach().tolist()}")
 
 ######################################################################
 # Without ``grad_enabled`` there is no graph
@@ -72,8 +74,7 @@ print("gradients flow through 5 simulator steps")
 #
 # The same code with the default ``grad_enabled=False`` detaches the
 # actions, which is faster and uses less memory when you do not need
-# derivatives -- for example when training with a score-function
-# estimator such as PPO.
+# derivatives -- the usual case when training a policy from rewards.
 #
 
 plain_env = vmas.make_env("navigation", num_envs=4, seed=0, n_agents=2)
