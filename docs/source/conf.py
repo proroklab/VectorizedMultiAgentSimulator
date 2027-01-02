@@ -31,7 +31,26 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.viewcode",
     "patch",
+    "sphinx_gallery.gen_gallery",
 ]
+
+
+_TUTORIAL_ORDER = ["vectorization", "seeding", "spaces", "communication_actions", "differentiability",
+                   "implementing_a_scenario", "scripted_agents",
+                   "dynamics", "controllers", "sensors", "camera", "joints", "gravity"]
+
+from sphinx_gallery.sorting import ExplicitOrder
+
+sphinx_gallery_conf = {
+    "examples_dirs": ["../../tutorials/environment", "../../tutorials/scenario", "../../tutorials/simulator"],
+    "gallery_dirs": ["generated/tutorials/environment", "generated/tutorials/scenario", "generated/tutorials/simulator"],
+    "doc_module": ("vmas",),
+    "filename_pattern": ".*",
+    "plot_gallery": True,
+    "within_subsection_order": ExplicitOrder([n + ".py" for n in _TUTORIAL_ORDER]),
+}
+
+exclude_patterns = ["**/sg_execution_times.rst"]
 
 add_module_names = False
 autodoc_member_order = "bysource"
