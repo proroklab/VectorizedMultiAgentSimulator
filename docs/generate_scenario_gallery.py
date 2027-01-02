@@ -3,8 +3,7 @@
 
 For each scenario: make_env(num_envs=1, cpu, seed=0, defaults), reset,
 80 small random-action steps, capturing env.render(mode="rgb_array")
-every other step. Writes <scenario>.png (frame at step 20, 560x560) and
-<scenario>.gif (40 frames, 360x360, 8 fps) into
+every other step. Writes <scenario>.gif (40 frames, 360x360, 8 fps) into
 docs/source/_static/scenarios/.
 
 Requires a working OpenGL stack (pyglet): on a headless Linux box run
@@ -53,11 +52,6 @@ def render(name):
         if step % 2 == 0:
             frame = env.render(mode="rgb_array")
             frames.append(Image.fromarray(frame).resize((360, 360)))
-        if step == 20:
-            frame = env.render(mode="rgb_array")
-            Image.fromarray(frame).resize((560, 560)).save(
-                os.path.join(OUT, f"{name}.png"), optimize=True
-            )
     gif_path = os.path.join(OUT, f"{name}.gif")
     frames[0].save(
         gif_path,
@@ -85,15 +79,15 @@ def render(name):
             check=True,
         )
         os.replace(tmp_path, gif_path)
-    return os.path.getsize(os.path.join(OUT, f"{name}.png")), os.path.getsize(gif_path)
+    return os.path.getsize(gif_path)
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name in vmas.scenarios + vmas.mpe_scenarios:
+    for name in vmas.scenarios + vmas.mpe_scenarios + vmas.debug_scenarios:
         try:
-            png_size, gif_size = render(name)
-            print(f"OK {name}: png {png_size} bytes, gif {gif_size} bytes")
+            gif_size = render(name)
+            print(f"OK {name}: gif {gif_size} bytes")
         except Exception:
             traceback.print_exc()
             print(f"FAIL {name}")

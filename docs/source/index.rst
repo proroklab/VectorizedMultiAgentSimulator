@@ -22,8 +22,8 @@ loops are not bottlenecked by environment stepping.
 
     pip install vmas
 
-Browse the :doc:`scenario gallery <scenarios/gallery>` to see every
-scenario shipped with VMAS.
+Browse the scenarios in the navigation to see every scenario shipped
+with VMAS, grouped by category.
 
 .. toctree::
    :maxdepth: 1
@@ -35,10 +35,19 @@ scenario shipped with VMAS.
    usage/citing
 
 .. toctree::
-   :maxdepth: 3
+   :maxdepth: 2
    :caption: Scenarios
 
-   scenarios/gallery
+   scenarios/navigation
+   scenarios/coverage
+   scenarios/transport
+   scenarios/passages
+   scenarios/flocking
+   scenarios/heterogeneity
+   scenarios/football
+   scenarios/driving
+   scenarios/mpe
+   scenarios/debug
 
 .. toctree::
    :maxdepth: 1
