@@ -120,6 +120,7 @@ class Scenario(BaseScenario):
 
         self.covered_targets = torch.zeros(batch_dim, self.n_targets, device=device)
         self.shared_covering_rew = torch.zeros(batch_dim, device=device)
+        self.shared_collision_rew = torch.zeros(batch_dim, device=device)
 
         return world
 
@@ -171,12 +172,17 @@ class Scenario(BaseScenario):
             self.shared_covering_rew[self.shared_covering_rew != 0] /= 2
 
         # Avoid collisions with each other
-        agent.collision_rew[:] = 0
-        for a in self.world.agents:
-            if a != agent:
-                agent.collision_rew[
-                    self.world.get_distance(a, agent) < self.min_collision_distance
-                ] += self.agent_collision_penalty
+        if is_first:
+            for a in self.world.agents:
+                a.collision_rew[:] = 0
+                for b in self.world.agents:
+                    if b != a:
+                        a.collision_rew[
+                            self.world.get_distance(b, a) < self.min_collision_distance
+                        ] += self.agent_collision_penalty
+            self.shared_collision_rew = torch.stack(
+                [a.collision_rew for a in self.world.agents], dim=0
+            ).sum(dim=0)
 
         if is_last:
             if self.targets_respawn:
@@ -215,7 +221,10 @@ class Scenario(BaseScenario):
             else self.shared_covering_rew
         )
 
-        return agent.collision_rew + covering_rew + self.time_rew
+        collision_rew = (
+            self.shared_collision_rew if self.shared_reward else agent.collision_rew
+        )
+        return collision_rew + covering_rew + self.time_rew
 
     def get_outside_pos(self, env_index):
         return torch.empty(
@@ -257,7 +266,9 @@ class Scenario(BaseScenario):
                 if not self.shared_reward
                 else self.shared_covering_rew
             ),
-            "collision_rew": agent.collision_rew,
+            "collision_rew": (
+                self.shared_collision_rew if self.shared_reward else agent.collision_rew
+            ),
             "targets_covered": self.covered_targets.sum(-1),
         }
         return info

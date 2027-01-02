@@ -27,6 +27,7 @@ class Scenario(BaseScenario):
         self.min_input_norm = kwargs.pop("min_input_norm", 0.08)
         self.comms_range = kwargs.pop("comms_range", 5)
         self.shared_rew = kwargs.pop("shared_rew", True)
+        self.share_collision_rew = kwargs.pop("share_collision_rew", False)
         self.n_agents = kwargs.pop("n_agents", 4)
 
         self.pos_shaping_factor = kwargs.pop("pos_shaping_factor", 1)  # max is 8
@@ -100,6 +101,7 @@ class Scenario(BaseScenario):
 
         self.pos_rew = torch.zeros(batch_dim, device=device)
         self.final_rew = self.pos_rew.clone()
+        self.shared_collision_rew = torch.zeros(batch_dim, device=device)
 
         return world
 
@@ -232,15 +234,20 @@ class Scenario(BaseScenario):
             self.final_rew[self.all_goal_reached] = self.final_reward
             self.reached_goal += self.all_goal_reached
 
-        agent.agent_collision_rew[:] = 0
+        if is_first:
+            for a in self.world.agents:
+                a.agent_collision_rew[:] = 0
+                for b in self.world.agents:
+                    if b != a:
+                        a.agent_collision_rew[
+                            self.world.get_distance(a, b) <= self.min_collision_distance
+                        ] += self.agent_collision_penalty
+            self.shared_collision_rew = torch.stack(
+                [a.agent_collision_rew for a in self.world.agents], dim=0
+            ).sum(dim=0)
         # agent.obstacle_collision_rew = torch.zeros(
         #     (self.world.batch_dim,), device=self.world.device
         # )
-        for a in self.world.agents:
-            if a != agent:
-                agent.agent_collision_rew[
-                    self.world.get_distance(agent, a) <= self.min_collision_distance
-                ] += self.agent_collision_penalty
         # for l in self.world.landmarks:
         #     if self.world._collides(agent, l):
         #         if l in [*self.passage_1, *self.passage_2]:
@@ -260,8 +267,12 @@ class Scenario(BaseScenario):
 
         return (
             (self.pos_rew if self.shared_rew else agent.pos_rew)
+            + (
+                self.shared_collision_rew
+                if self.share_collision_rew
+                else agent.agent_collision_rew
+            )
             # + agent.obstacle_collision_rew
-            + agent.agent_collision_rew
             # + agent.energy_rew
             + self.final_rew
         )
@@ -294,7 +305,11 @@ class Scenario(BaseScenario):
             "pos_rew": self.pos_rew if self.shared_rew else agent.pos_rew,
             "final_rew": self.final_rew,
             # "energy_rew": agent.energy_rew,
-            "agent_collision_rew": agent.agent_collision_rew,
+            "agent_collision_rew": (
+                self.shared_collision_rew
+                if self.share_collision_rew
+                else agent.agent_collision_rew
+            ),
             # "obstacle_collision_rew": agent.obstacle_collision_rew,
         }
 

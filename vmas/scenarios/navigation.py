@@ -45,6 +45,7 @@ class Scenario(BaseScenario):
         self.n_lidar_rays = kwargs.pop("n_lidar_rays", 12)
 
         self.shared_rew = kwargs.pop("shared_rew", True)
+        self.share_collision_rew = kwargs.pop("share_collision_rew", False)
         self.pos_shaping_factor = kwargs.pop("pos_shaping_factor", 1)
         self.final_reward = kwargs.pop("final_reward", 0.01)
 
@@ -141,6 +142,7 @@ class Scenario(BaseScenario):
 
         self.pos_rew = torch.zeros(batch_dim, device=device)
         self.final_rew = self.pos_rew.clone()
+        self.shared_collision_rew = torch.zeros(batch_dim, device=device)
 
         return world
 
@@ -228,8 +230,17 @@ class Scenario(BaseScenario):
                             distance <= self.min_collision_distance
                         ] += self.agent_collision_penalty
 
+            self.shared_collision_rew = torch.stack(
+                [a.agent_collision_rew for a in self.world.agents], dim=0
+            ).sum(dim=0)
+
         pos_reward = self.pos_rew if self.shared_rew else agent.pos_rew
-        return pos_reward + self.final_rew + agent.agent_collision_rew
+        collision_rew = (
+            self.shared_collision_rew
+            if self.share_collision_rew
+            else agent.agent_collision_rew
+        )
+        return pos_reward + self.final_rew + collision_rew
 
     def agent_reward(self, agent: Agent):
         agent.distance_to_goal = torch.linalg.vector_norm(
@@ -281,7 +292,11 @@ class Scenario(BaseScenario):
         return {
             "pos_rew": self.pos_rew if self.shared_rew else agent.pos_rew,
             "final_rew": self.final_rew,
-            "agent_collisions": agent.agent_collision_rew,
+            "agent_collisions": (
+                self.shared_collision_rew
+                if self.share_collision_rew
+                else agent.agent_collision_rew
+            ),
         }
 
     def extra_render(self, env_index: int = 0) -> "List[Geom]":
