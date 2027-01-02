@@ -6,7 +6,7 @@ Team against team.
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#football"><img src="../_static/scenarios/football.gif" alt="football animation" loading="lazy"><span class="scenario-name">football</span><span class="scenario-meta">3 (+4 scripted) agents</span><span class="scenario-purpose">Score goals vs scripted team · Hard</span></a>
+   <a class="scenario-card" href="#football"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/football.gif" alt="football animation" loading="lazy"><span class="scenario-name">football</span><span class="scenario-meta">3 (+4 scripted) agents</span><span class="scenario-purpose">Score goals vs scripted team · Hard</span></a>
    </div>
 
 .. _football:
@@ -14,12 +14,23 @@ Team against team.
 football
 ~~~~~~~~
 
-Blue policy team plays football against a red AI team (default) and must score in the opponent's goal.
+In this scenario, a team of ``n_blue_agents`` play football against a team of
+``n_red_agents``. The boolean parameters ``ai_blue_agents`` and
+``ai_red_agents`` specify whether each team is controlled by action inputs or a
+programmed AI. Consequently, football can be treated as either a cooperative or
+competitive task. The reward in this scenario can be tuned with
+``dense_reward_ratio``, where a value of 0 denotes a fully sparse reward (1 for
+a goal scored, -1 for a goal conceded), and 1 denotes a fully dense reward
+(based on the the difference of the "attacking value" of each team, which
+considers the distance from the ball to the goal and the presence of open
+dribbling/shooting lanes to the goal). Every agent observes its position,
+velocity, relative position to the ball, and relative velocity to the ball. The
+episode terminates when one team scores a goal.
 
-.. image:: ../_static/scenarios/football.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/football.gif
    :width: 360px
    :align: center
-   :alt: football — real VMAS render, random actions
+   :alt: football — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70

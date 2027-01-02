@@ -5,7 +5,7 @@ VMAS
 .. discord_button::
    https://discord.gg/dg8txxDW5t
 
-.. figure:: _static/scenarios/navigation.gif
+.. figure:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/navigation.gif
    :align: center
    :width: 420px
    :alt: VMAS navigation scenario, real render

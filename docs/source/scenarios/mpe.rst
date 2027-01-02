@@ -8,15 +8,15 @@ in VMAS. Loaded by bare filename like native scenarios; the full list is
 .. raw:: html
 
    <div class="scenario-grid">
-   <a class="scenario-card" href="#simple_spread"><img src="../_static/scenarios/simple_spread.gif" alt="simple_spread animation" loading="lazy"><span class="scenario-name">simple_spread</span><span class="scenario-meta">1+ agents (default 3)</span><span class="scenario-purpose">Cover landmarks, avoid collisions · Easy</span></a>
-   <a class="scenario-card" href="#simple_adversary"><img src="../_static/scenarios/simple_adversary.gif" alt="simple_adversary animation" loading="lazy"><span class="scenario-name">simple_adversary</span><span class="scenario-meta">3 agents (1 adversary)</span><span class="scenario-purpose">Hide the target landmark · Medium</span></a>
-   <a class="scenario-card" href="#simple_push"><img src="../_static/scenarios/simple_push.gif" alt="simple_push animation" loading="lazy"><span class="scenario-name">simple_push</span><span class="scenario-meta">2 agents (1 adversary)</span><span class="scenario-purpose">Keep-away from the goal · Medium</span></a>
-   <a class="scenario-card" href="#simple_tag"><img src="../_static/scenarios/simple_tag.gif" alt="simple_tag animation" loading="lazy"><span class="scenario-name">simple_tag</span><span class="scenario-meta">4 agents (3 adversaries)</span><span class="scenario-purpose">Predator-prey chase · Medium</span></a>
-   <a class="scenario-card" href="#simple_world_comm"><img src="../_static/scenarios/simple_world_comm.gif" alt="simple_world_comm animation" loading="lazy"><span class="scenario-name">simple_world_comm</span><span class="scenario-meta">6 agents (4 adversaries)</span><span class="scenario-purpose">Tag with food, forests, comms · Hard</span></a>
-   <a class="scenario-card" href="#simple_reference"><img src="../_static/scenarios/simple_reference.gif" alt="simple_reference animation" loading="lazy"><span class="scenario-name">simple_reference</span><span class="scenario-meta">2 agents</span><span class="scenario-purpose">Communicate each other's goals · Hard</span></a>
-   <a class="scenario-card" href="#simple_speaker_listener"><img src="../_static/scenarios/simple_speaker_listener.gif" alt="simple_speaker_listener animation" loading="lazy"><span class="scenario-name">simple_speaker_listener</span><span class="scenario-meta">2 agents</span><span class="scenario-purpose">Speaker guides listener · Medium</span></a>
-   <a class="scenario-card" href="#simple_crypto"><img src="../_static/scenarios/simple_crypto.gif" alt="simple_crypto animation" loading="lazy"><span class="scenario-name">simple_crypto</span><span class="scenario-meta">3 agents (1 adversary)</span><span class="scenario-purpose">Covert communication · Hard</span></a>
-   <a class="scenario-card" href="#simple"><img src="../_static/scenarios/simple.gif" alt="simple animation" loading="lazy"><span class="scenario-name">simple</span><span class="scenario-meta">1 agent</span><span class="scenario-purpose">Reach the landmark · Easy</span></a>
+   <a class="scenario-card" href="#simple_spread"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_spread.gif" alt="simple_spread animation" loading="lazy"><span class="scenario-name">simple_spread</span><span class="scenario-meta">1+ agents (default 3)</span><span class="scenario-purpose">Cover landmarks, avoid collisions · Easy</span></a>
+   <a class="scenario-card" href="#simple_adversary"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_adversary.gif" alt="simple_adversary animation" loading="lazy"><span class="scenario-name">simple_adversary</span><span class="scenario-meta">3 agents (1 adversary)</span><span class="scenario-purpose">Hide the target landmark · Medium</span></a>
+   <a class="scenario-card" href="#simple_push"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_push.gif" alt="simple_push animation" loading="lazy"><span class="scenario-name">simple_push</span><span class="scenario-meta">2 agents (1 adversary)</span><span class="scenario-purpose">Keep-away from the goal · Medium</span></a>
+   <a class="scenario-card" href="#simple_tag"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_tag.gif" alt="simple_tag animation" loading="lazy"><span class="scenario-name">simple_tag</span><span class="scenario-meta">4 agents (3 adversaries)</span><span class="scenario-purpose">Predator-prey chase · Medium</span></a>
+   <a class="scenario-card" href="#simple_world_comm"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_world_comm.gif" alt="simple_world_comm animation" loading="lazy"><span class="scenario-name">simple_world_comm</span><span class="scenario-meta">6 agents (4 adversaries)</span><span class="scenario-purpose">Tag with food, forests, comms · Hard</span></a>
+   <a class="scenario-card" href="#simple_reference"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_reference.gif" alt="simple_reference animation" loading="lazy"><span class="scenario-name">simple_reference</span><span class="scenario-meta">2 agents</span><span class="scenario-purpose">Communicate each other's goals · Hard</span></a>
+   <a class="scenario-card" href="#simple_speaker_listener"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_speaker_listener.gif" alt="simple_speaker_listener animation" loading="lazy"><span class="scenario-name">simple_speaker_listener</span><span class="scenario-meta">2 agents</span><span class="scenario-purpose">Speaker guides listener · Medium</span></a>
+   <a class="scenario-card" href="#simple_crypto"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_crypto.gif" alt="simple_crypto animation" loading="lazy"><span class="scenario-name">simple_crypto</span><span class="scenario-meta">3 agents (1 adversary)</span><span class="scenario-purpose">Covert communication · Hard</span></a>
+   <a class="scenario-card" href="#simple"><img src="https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple.gif" alt="simple animation" loading="lazy"><span class="scenario-name">simple</span><span class="scenario-meta">1 agent</span><span class="scenario-purpose">Reach the landmark · Easy</span></a>
    </div>
 
 .. _simple_spread:
@@ -24,12 +24,14 @@ in VMAS. Loaded by bare filename like native scenarios; the full list is
 simple_spread
 ~~~~~~~~~~~~~
 
-Cooperative navigation: agents cover all landmarks (one per agent) while avoiding collisions with each other.
+N agents, N landmarks. Agents are rewarded based on how far any agent is from
+each landmark. Agents are penalized if they collide with other agents. So,
+agents have to learn to cover all the landmarks while avoiding collisions.
 
-.. image:: ../_static/scenarios/simple_spread.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_spread.gif
    :width: 360px
    :align: center
-   :alt: simple_spread — real VMAS render, random actions
+   :alt: simple_spread — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -54,12 +56,18 @@ Cooperative navigation: agents cover all landmarks (one per agent) while avoidin
 simple_adversary
 ~~~~~~~~~~~~~~~~
 
-Physical deception: good agents must reach the target landmark without revealing which one it is to the adversary.
+1 adversary (red), N good agents (green), N landmarks (usually N=2). All agents
+observe position of landmarks and other agents. One landmark is the ‘target
+landmark’ (colored green). Good agents rewarded based on how close one of them
+is to the target landmark, but negatively rewarded if the adversary is close to
+target landmark. Adversary is rewarded based on how close it is to the target,
+but it doesn’t know which landmark is the target landmark. So good agents have
+to learn to ‘split up’ and cover all landmarks to deceive the adversary.
 
-.. image:: ../_static/scenarios/simple_adversary.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_adversary.gif
    :width: 360px
    :align: center
-   :alt: simple_adversary — real VMAS render, random actions
+   :alt: simple_adversary — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -84,12 +92,15 @@ Physical deception: good agents must reach the target landmark without revealing
 simple_push
 ~~~~~~~~~~~
 
-Keep-away: the agent must reach its goal landmark while the adversary tries to push it away and occupy the goal itself.
+1 agent, 1 adversary, 1 landmark. Agent is rewarded based on distance to
+landmark. Adversary is rewarded if it is close to the landmark, and if the
+agent is far from the landmark. So the adversary learns to push agent away from
+the landmark.
 
-.. image:: ../_static/scenarios/simple_push.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_push.gif
    :width: 360px
    :align: center
-   :alt: simple_push — real VMAS render, random actions
+   :alt: simple_push — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -114,12 +125,14 @@ Keep-away: the agent must reach its goal landmark while the adversary tries to p
 simple_tag
 ~~~~~~~~~~
 
-Predator-prey: slower adversaries chase a faster good agent around obstacle landmarks; catching it scores for the adversaries.
+Predator-prey environment. Good agents (green) are faster and want to avoid
+being hit by adversaries (red). Adversaries are slower and want to hit good
+agents. Obstacles (large black circles) block the way.
 
-.. image:: ../_static/scenarios/simple_tag.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_tag.gif
    :width: 360px
    :align: center
-   :alt: simple_tag — real VMAS render, random actions
+   :alt: simple_tag — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -144,12 +157,17 @@ Predator-prey: slower adversaries chase a faster good agent around obstacle land
 simple_world_comm
 ~~~~~~~~~~~~~~~~~
 
-Simple tag plus food the good agents collect, forests that hide agents inside them, and a leader adversary that sees everyone and can communicate with the other adversaries.
+Environment seen in the video accompanying the paper. Same as simple_tag,
+except (1) there is food (small blue balls) that the good agents are rewarded
+for being near, (2) we now have ‘forests’ that hide agents inside from being
+seen from outside; (3) there is a ‘leader adversary” that can see the agents at
+all times, and can communicate with the other adversaries to help coordinate
+the chase.
 
-.. image:: ../_static/scenarios/simple_world_comm.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_world_comm.gif
    :width: 360px
    :align: center
-   :alt: simple_world_comm — real VMAS render, random actions
+   :alt: simple_world_comm — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -174,12 +192,16 @@ Simple tag plus food the good agents collect, forests that hide agents inside th
 simple_reference
 ~~~~~~~~~~~~~~~~
 
-Each agent knows the other's target landmark but not its own, so both must communicate the goal and navigate to it.
+2 agents, 3 landmarks of different colors. Each agent wants to get to their
+target landmark, which is known only by other agent. Reward is collective. So
+agents have to learn to communicate the goal of the other agent, and navigate
+to their landmark. This is the same as the simple_speaker_listener scenario
+where both agents are simultaneous speakers and listeners.
 
-.. image:: ../_static/scenarios/simple_reference.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_reference.gif
    :width: 360px
    :align: center
-   :alt: simple_reference — real VMAS render, random actions
+   :alt: simple_reference — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -204,12 +226,14 @@ Each agent knows the other's target landmark but not its own, so both must commu
 simple_speaker_listener
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-Cooperative communication: the immobile speaker sees which landmark is the target and must tell the listener, who navigates to it.
+Same as simple_reference, except one agent is the ‘speaker’ (gray) that does
+not move (observes goal of other agent), and other agent is the listener
+(cannot speak, but must navigate to correct landmark).
 
-.. image:: ../_static/scenarios/simple_speaker_listener.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_speaker_listener.gif
    :width: 360px
    :align: center
-   :alt: simple_speaker_listener — real VMAS render, random actions
+   :alt: simple_speaker_listener — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -234,12 +258,17 @@ Cooperative communication: the immobile speaker sees which landmark is the targe
 simple_crypto
 ~~~~~~~~~~~~~
 
-Alice sends Bob a private message over a public channel using a shared key; Eve listens and tries to reconstruct it. Agents do not move — only communicate.
+Two good agents (alice and bob), one adversary (eve). Alice must sent a private
+message to bob over a public channel. Alice and bob are rewarded based on how
+well bob reconstructs the message, but negatively rewarded if eve can
+reconstruct the message. Alice and bob have a private key (randomly generated
+at beginning of each episode), which they must learn to use to encrypt the
+message.
 
-.. image:: ../_static/scenarios/simple_crypto.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple_crypto.gif
    :width: 360px
    :align: center
-   :alt: simple_crypto — real VMAS render, random actions
+   :alt: simple_crypto — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
@@ -264,12 +293,13 @@ Alice sends Bob a private message over a public channel using a shared key; Eve 
 simple
 ~~~~~~
 
-Single agent rewarded for getting close to a landmark. Not multi-agent — useful for debugging policies.
+Single agent sees landmark position, rewarded based on how close it gets to
+landmark. Not a multi-agent environment -- used for debugging policies.
 
-.. image:: ../_static/scenarios/simple.gif
+.. image:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/simple.gif
    :width: 360px
    :align: center
-   :alt: simple — real VMAS render, random actions
+   :alt: simple — real VMAS render, heuristic behaviour
 
 .. list-table::
    :widths: 30 70
