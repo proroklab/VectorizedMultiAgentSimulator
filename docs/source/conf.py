@@ -42,6 +42,8 @@ sphinx_gallery_conf = {
     "plot_gallery": True,
 }
 
+exclude_patterns = ["**/sg_execution_times.rst"]
+
 add_module_names = False
 autodoc_member_order = "bysource"
 toc_object_entries = False

@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Gravity
 =======
 
@@ -112,3 +113,5 @@ print(f"line height after 30 idle steps: {env.scenario.line.state.pos[:, 1].toli
 # or ``Landmark`` constructor argument, or the ``entity.gravity``
 # property). It is applied *in addition to* the world gravity, which is
 # handy for e.g. a heavy package in an otherwise weightless world.
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/gravity.png"

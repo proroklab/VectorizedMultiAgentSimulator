@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Sensors: lidar range measurements
 =================================
 
@@ -105,3 +106,5 @@ print(f"observation size now: {obs24[0].shape[-1]}")
 # and include ``agent.sensors[0].measure()`` in your ``observation``
 # method. The ``discovery`` scenario goes further and gives each agent
 # two lidars (one for targets, one for other agents).
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/sensors.png"

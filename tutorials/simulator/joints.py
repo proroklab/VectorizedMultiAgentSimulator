@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Joints: rigidly connecting entities
 ===================================
 
@@ -91,3 +92,5 @@ print("joint keeps the agents 0.5 apart")
 # ``fixed_rotation_a``/``fixed_rotation_b`` (with the matching
 # ``rotate_*=False``) weld an entity to the rod at a fixed angle instead
 # of letting it pivot.
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/joints.png"

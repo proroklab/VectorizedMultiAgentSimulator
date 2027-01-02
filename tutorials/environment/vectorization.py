@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Vectorization and partial resets
 ================================
 
@@ -81,3 +82,5 @@ mean_rewards = {name: round(r.mean().item(), 4) for name, r in rewards.items()}
 print(f"dict rewards (mean over envs): {mean_rewards}")
 assert isinstance(obs, dict) and isinstance(rewards, dict)
 print("dict_spaces round-trip OK")
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/vectorization.png"

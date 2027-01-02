@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Observation and action spaces
 =============================
 
@@ -93,3 +94,5 @@ print(f"stepped with multi-discrete actions, reward shape {tuple(rewards[0].shap
 assert env.observation_space == discrete_env.observation_space
 assert env.observation_space == multi_env.observation_space
 print(f"observation space in all modes: {env.observation_space}")
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/spaces.png"

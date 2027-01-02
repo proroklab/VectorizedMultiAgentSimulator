@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Dynamics models: how actions move an agent
 ==========================================
 
@@ -110,3 +111,5 @@ assert holonomic.state.pos[0, 1] > 0.1  # moved in +y
 assert diff_drive.state.rot[0, 0].abs() > 0.5  # rotated instead
 assert (diff_drive.state.pos - start[1]).norm() < 0.05  # stayed put
 print("same action: holonomic translates, diff-drive rotates")
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/dynamics.png"

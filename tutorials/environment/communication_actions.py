@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Communication actions
 =====================
 
@@ -87,3 +88,5 @@ received = obs[1][:, -discrete_env.world.dim_c :]
 print(f"one-hot message received by listener: {received.tolist()}")
 assert torch.allclose(received.sum(dim=-1), torch.ones(2))
 print("discrete messages arrive as one-hot vectors")
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/communication_actions.png"

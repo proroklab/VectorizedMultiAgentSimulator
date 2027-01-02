@@ -2,6 +2,7 @@
 #  All rights reserved.
 
 """
+
 Differentiability: backprop through the simulator
 =================================================
 
@@ -78,3 +79,5 @@ actions = [torch.zeros(4, 2, requires_grad=True) for _ in plain_env.agents]
 obs, rewards, dones, infos = plain_env.step(actions)
 print(f"obs requires_grad without grad_enabled: {obs[0].requires_grad}")
 assert not obs[0].requires_grad
+
+# sphinx_gallery_thumbnail_path = "../../tutorials/_thumbs/differentiability.png"
