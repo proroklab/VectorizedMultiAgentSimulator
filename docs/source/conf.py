@@ -59,10 +59,11 @@ html_theme = "sphinx_rtd_theme"
 #     "https://raw.githubusercontent.com/matteobettini/benchmarl_sphinx_theme/master/benchmarl"
 #     "_sphinx_theme/static/img/benchmarl_logo.png"
 # )
-html_theme_options = {"logo_only": False, "navigation_depth": 2}
+html_theme_options = {"logo_only": False, "navigation_depth": 4}
 # html_favicon = ('')
 html_css_files = [
     "css/mytheme.css",
+    "css/vmas.css",
 ]
 
 # -- Options for EPUB output

@@ -5,37 +5,25 @@ VMAS
 .. discord_button::
    https://discord.gg/dg8txxDW5t
 
-.. figure:: https://raw.githubusercontent.com/matteobettini/vmas-media/master/media/vmas_scenarios_more.gif
+.. figure:: https://raw.githubusercontent.com/matteobettini/vmas-media/main/media/scenarios/navigation.gif
    :align: center
+   :width: 420px
+   :alt: VMAS navigation scenario, real render
 
 
 :github:`null` `GitHub <https://github.com/proroklab/VectorizedMultiAgentSimulator>`__
 
-Docs are currently being written, please bear with us.
+VMAS is a vectorized multi-agent simulator for collective robot
+learning. It simulates thousands of copies of a 2D physics scenario in
+parallel as batched PyTorch tensors, on CPU or GPU, so MARL training
+loops are not bottlenecked by environment stepping.
 
-Forthcoming doc sections:
+.. code-block:: bash
 
+    pip install vmas
 
-- Concepts (explanation of all the lib features) (divide in basic, advanced and medium)
-    - Input and output spaces
-    - Resetting and vectorization (which properties are vectorized)
-    - Implementing your scenario
-    - Customizing entities
-    - Controllers
-    - Dynamics models
-    - Communication actions
-    - Extra actions
-    - Customizing the world
-    - Sensors
-    - Joints
-    - Differentiability
-    - Rendering
-    - Plot function under rendering
-    - Interactive rendering
-
-- Scenarios description and renderings
-
-- Full package reference with docstrings for all public functions
+Browse the scenarios in the navigation to see every scenario shipped
+with VMAS, grouped by category.
 
 .. toctree::
    :maxdepth: 1
@@ -45,6 +33,21 @@ Forthcoming doc sections:
    usage/installation
    usage/running
    usage/citing
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Scenarios
+
+   scenarios/navigation
+   scenarios/coverage
+   scenarios/transport
+   scenarios/passages
+   scenarios/flocking
+   scenarios/heterogeneity
+   scenarios/football
+   scenarios/driving
+   scenarios/mpe
+   scenarios/debug
 
 .. toctree::
    :maxdepth: 1
