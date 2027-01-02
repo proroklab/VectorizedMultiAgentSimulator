@@ -48,6 +48,12 @@ Forthcoming doc sections:
 
 .. toctree::
    :maxdepth: 1
+   :caption: Scenarios
+
+   scenarios/gallery
+
+.. toctree::
+   :maxdepth: 1
    :caption: Concepts
 
 
